@@ -651,21 +651,22 @@
     if (!t) { kp.hidden = true; kp.innerHTML = ""; return; }
     const e = ev(), isShot = t.dataset.i !== undefined, btn = (cls, k, label, extra = "") => `<button type="button" class="kp ${cls}" data-kp="${k}"${extra}>${label}</button>`;
     let keys = "", head = `${esc(t.getAttribute("aria-label") || "")}`;
+    // phone-dial layout: 1 2 3 / 4 5 6 / 7 8 9 / 0 under the 8, extra keys in the 4th column
+    const sp = "<span></span>", back = btn("kp-w", "back", "⌫", ' aria-label="Backspace"');
+    const dial = (key, label, col4) => ["123", "456", "789"].map((r, i) => [...r].map((d) => btn("", key(d), label(d))).join("") + (col4[i] || sp)).join("");
     if (isShot && e.mode === "int") {
-      keys = [..."0123456789"].map((d) => btn("", d, d)).join("") + btn("", "10", "10") + btn("kp-x", "X", "X") + btn("kp-w", "back", "⌫", ' aria-label="Backspace"');
+      keys = dial((d) => d, (d) => d, [back, btn("kp-x", "X", "X"), btn("", "10", "10")]) + sp + btn("", "0", "0");
     } else if (isShot) {
       if (kpWhole == null) {
-        keys = Array.from({ length: 11 }, (_, d) => btn("", "w" + d, d)).join("") + btn("kp-w", "back", "⌫", ' aria-label="Backspace"');
+        keys = dial((d) => "w" + d, (d) => d, [back, btn("", "w10", "10")]) + sp + btn("", "w0", "0");
       } else {
         head += ` · ${kpWhole}.`;
-        keys = Array.from({ length: 10 }, (_, d) => btn("", "t" + d, "." + d)).join("") + btn("kp-w", "undo", "←", ' aria-label="Back"');
+        keys = dial((d) => "t" + d, (d) => "." + d, [btn("kp-w", "undo", "←", ' aria-label="Back"')]) + sp + btn("", "t0", ".0");
       }
     } else {
       const dec = e.mode === "dec";
-      keys = ["7", "8", "9"].map((d) => btn("", d, d)).join("") + btn("kp-w", "back", "⌫", ' aria-label="Backspace"') +
-        ["4", "5", "6"].map((d) => btn("", d, d)).join("") + btn("", "-", "-") +
-        ["1", "2", "3"].map((d) => btn("", d, d)).join("") + btn("", "x", "x") +
-        btn("", "0", "0") + (dec ? btn("", ".", ".") : "<span></span>") + btn("kp-n", "next", L("ถัดไป ▸", "Next ▸"), ' style="grid-column:span 2"');
+      keys = dial((d) => d, (d) => d, [back, btn("", "-", "-"), btn("", "x", "x")]) +
+        (dec ? btn("", ".", ".") : sp) + btn("", "0", "0") + btn("kp-n", "next", L("ถัดไป ▸", "Next ▸"), ' style="grid-column:span 2"');
     }
     kp.hidden = false;
     kp.innerHTML = `<div class="kp-head">${head}</div><div class="kp-grid ${isShot && e.mode === "int" ? "kp-int" : isShot && kpWhole == null ? "kp-dec" : isShot ? "kp-ten" : "kp-ser"}">${keys}</div>`;
