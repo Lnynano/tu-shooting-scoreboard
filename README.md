@@ -11,6 +11,8 @@ Live ISSF shooting scoreboard for TU Shooting Club — static site (GitHub Pages
 | `board.html` | จอโปรเจกเตอร์          | ตัวใหญ่ ไม่มีปุ่มควบคุม, สลับแท็บทุก 15 วินาที (`?every=20` เปลี่ยนเวลา), Space = หยุด/เล่นต่อ, ←/→ เปลี่ยนแท็บ, ป้าย LIVE และเวลาอัปเดตล่าสุด                                          |
 | `results.html` | ทุกคน | รายการผลย้อนหลังทุกการแข่งขัน (ชื่อ, รายการ, จำนวนนักกีฬา, เวลาคะแนนล่าสุด) ค้นหาได้ — กด “ดูผล” เปิด `index.html?c=<id>` พร้อมแถบ “ผลย้อนหลัง”; การแข่งขันที่ไม่มีนักกีฬาจะไม่แสดง |
 | `print.html` | ทุกคน / เจ้าหน้าที่    | ใบสรุปผลสำหรับพิมพ์ A4 แนวนอน ขาว-ดำ (หญิง, ทีมหญิง, ชาย, ทีมชาย + ช่องเซ็นชื่อ) · `?print=1` เปิดหน้าต่างพิมพ์อัตโนมัติ                                                                |
+| `certificate.html` | เจ้าหน้าที่ | เกียรติบัตร A4 แนวนอน 1 ใบต่อผู้ได้เหรียญ (บุคคล/ทีม) ใส่วันที่และผู้ลงนามแล้วพิมพ์ — เปิดจากปุ่ม 🏅 ในหน้า staff |
+| `qr.html` | เจ้าหน้าที่ | โปสเตอร์ QR สำหรับติดที่สนาม สแกนเพื่อดูผลสด |
 | `staff.html` | เจ้าหน้าที่ (ล็อกอิน)  | สร้าง/ตั้งค่าการแข่งขัน, เพิ่มนักกีฬา, กรอกคะแนน, วางจาก Excel, ประวัติการแก้ไข + ย้อนกลับ, พิมพ์ผล, คัดลอกผลไปวางใน Sheets/Excel                                                        |
 
 ทุกหน้ามีปุ่มสลับภาษา **ไทย / English** และโหมด **สว่าง / มืด** (จำค่าที่เลือกไว้ในเครื่อง)
@@ -24,11 +26,14 @@ Every page has a **Thai / English** switch and a **light / dark** button (rememb
 | `js/supabase.js`                         | client + ดึงข้อมูล/Realtime (รีเฟรชเองทุก 30 วินาทีเป็นตัวสำรอง)                  |
 | `js/scoring.js`                          | logic คะแนนล้วน ๆ ไม่มี DOM: อ่านคะแนน, อันดับ, tie-break, ทีม, import, CSV/TSV |
 | `js/render.js`                           | ตารางผลที่ใช้ร่วมกันทุกหน้า + การ์ดรายละเอียดนักกีฬา + เวลาอัปเดต               |
-| `js/staff.js`                            | หน้า staff ทั้งหมด (ล็อกอิน, กรอกคะแนน, แป้นกดบนจอ, ประวัติ, import)            |
+| `js/finals.js`                           | logic รอบชิง: ลำดับตกรอบ, ยิงตัดสิน, ตำแหน่งสุ่ม, ตัวเลขกติกา `FINAL` (ไม่มี DOM) |
+| `js/patch.js`, `js/athlete-events.js`    | ตัวช่วยบันทึกแบบแก้เฉพาะจุด (คิว/ส่งซ้ำ) และรวมการเปลี่ยนแปลง Realtime             |
+| `js/qr.js`                               | สร้าง QR สำหรับ `qr.html` (ใช้ `js/vendor/qrcode.js`)                           |
+| `js/staff.js`                            | หน้า staff ทั้งหมด (ล็อกอิน, กรอกคะแนน, แป้นกดบนจอ, ประวัติ, import, รอบชิง, จับเวลา) |
 | `js/i18n.js`, `js/theme.js`              | สลับภาษา / สว่าง-มืด                                                           |
 | `js/vendor/supabase.js`                  | supabase-js 2.49.4 (MIT) เก็บไว้ในโปรเจกต์ ไม่โหลดจาก CDN — หน้าเว็บเปิดได้แม้ CDN ถูกบล็อกที่สนาม |
 | `js/xlsx.js`                             | สร้างไฟล์ Excel (.xlsx) ในเบราว์เซอร์ ไม่ใช้ไลบรารีภายนอก                       |
-| `css/style.css`, `css/print.css`         | หน้าตา (แดง-ขาว สว่าง / แดง-ดำ มืด) และหน้าพิมพ์                                |
+| `css/style.css`, `css/print.css`, `css/certificate.css` | หน้าตา (แดง-ขาว สว่าง / แดง-ดำ มืด), หน้าพิมพ์ และเกียรติบัตร   |
 | `supabase/migrations/*.sql`              | โครงสร้างฐานข้อมูล 001–010 (รันตามลำดับ)                                       |
 | `templates/athlete-import-template.xlsx` | เทมเพลต Excel สำหรับนำเข้ารายชื่อ                                              |
 | `tests/scoring.test.js`, `prototype/`    | ทดสอบ logic เทียบกับต้นแบบเดิม                                                  |
@@ -125,7 +130,7 @@ LINE/Facebook จดจำภาพตัวอย่างไว้ (cache): �
 npx serve .
 ```
 
-เปิด http://localhost:3000 (`/index.html`, `/board.html`, `/staff.html`, `/print.html`)
+เปิด http://localhost:3000 (`/index.html`, `/board.html`, `/results.html`, `/staff.html`, `/print.html`, `/certificate.html`, `/qr.html`)
 
 ## ทดสอบ / Tests
 
