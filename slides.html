@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TU Shooting Scoreboard — Presentation</title>
+<title>TU Shooting Scoreboard — User Manual Slides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
@@ -17,12 +17,11 @@
   --bg:#0d0e12;
   --slide:#14161c;
   --card:#1c1f27;
-  --card-hi:#222631;
+  --card-hi:#232733;
   --ink:#f5f6f8;
   --muted:#a1a7b5;
   --line:#2b303d;
   --red:#c8102e;
-  --red-dark:#8d0b20;
   --red-soft:rgba(200,16,46,.16);
   --gold:#f0b429;
   --gold-soft:rgba(240,180,41,.14);
@@ -37,7 +36,6 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);f
 html[lang="en"] .l-th{display:none!important}
 html:not([lang="en"]) .l-en{display:none!important}
 
-/* Stage & 16:9 Slide Deck */
 body{display:flex;flex-direction:column;overflow:hidden}
 .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:18px 24px 66px;overflow:hidden}
 .deck{position:relative;width:min(100%,calc((100vh - 84px) * 16 / 9));aspect-ratio:16 / 9;background:var(--slide);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);border:1px solid var(--line);overflow:hidden}
@@ -45,13 +43,11 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .slide{position:absolute;inset:0;padding:4.2% 5.2% 5%;display:none;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 92% 8%,rgba(200,16,46,.16),transparent 42%),radial-gradient(circle at 8% 92%,rgba(240,180,41,.08),transparent 38%),var(--slide)}
 .slide.active{display:flex;animation:fadeIn .22s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-/* Top accent bar on every slide */
 .slide::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--red) 0%,var(--red) 78%,var(--gold) 78%,var(--gold) 100%)}
 
-.s-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:1.6%}
-.kicker{font-family:var(--mono);font-size:clamp(10px,1vw,14px);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
-.s-title{font-family:var(--display);font-weight:700;font-size:clamp(22px,3.1vw,46px);line-height:1.05;margin:0;letter-spacing:.01em}
+.s-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:1.5%}
+.kicker{font-family:var(--mono);font-size:clamp(10px,1vw,14px);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.s-title{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,44px);line-height:1.06;margin:0}
 .s-title span{color:var(--red)}
 .s-num{font-family:var(--mono);font-size:clamp(11px,1.05vw,15px);color:var(--muted);white-space:nowrap}
 
@@ -60,101 +56,102 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .s-foot .brand{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--muted)}
 .s-foot img{width:18px;height:18px;border-radius:4px}
 
-/* Typography & reusable layout blocks */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,24px);align-items:stretch}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.4vw,20px);align-items:stretch}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.2vw,18px);align-items:stretch}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,1.6vw,22px);display:flex;flex-direction:column;gap:8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,22px);align-items:stretch}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.3vw,18px);align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,1.5vw,20px);display:flex;flex-direction:column;gap:8px}
 .card.accent{border-top:3px solid var(--red)}
 .card.gold{border-top:3px solid var(--gold)}
 .card.ok{border-top:3px solid var(--ok)}
-.card h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(16px,1.75vw,25px);letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.card h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(16px,1.7vw,24px);display:flex;align-items:center;gap:8px}
 .card p,.card li{margin:0;font-size:clamp(11.5px,1.15vw,17px);line-height:1.5;color:#dce0e8}
-.card ul{margin:2px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.card ul,.card ol{margin:2px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:7px}
 .muted{color:var(--muted)!important}
 .pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:clamp(10px,.95vw,14px);padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
 .pill.red{background:var(--red-soft);border-color:rgba(200,16,46,.5);color:#ff6b81}
 .pill.gold{background:var(--gold-soft);border-color:rgba(240,180,41,.45);color:var(--gold)}
 .pill.ok{background:var(--ok-soft);border-color:rgba(34,197,94,.45);color:#4ade80}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);display:inline-block}
-code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.07);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:#fff}
+.btn-chip{display:inline-block;font-size:.86em;font-weight:600;background:var(--card-hi);border:1px solid #454c5e;border-radius:5px;padding:1px 7px;color:#fff;white-space:nowrap}
+.btn-chip.red{background:var(--red);border-color:var(--red)}
+code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:#fff}
 
-/* Slide 1: Cover */
-.cover{justify-content:center;gap:clamp(14px,2.2vw,30px);background:radial-gradient(circle at 82% 24%,rgba(200,16,46,.34),transparent 46%),radial-gradient(circle at 14% 85%,rgba(240,180,41,.16),transparent 42%),linear-gradient(135deg,#120d10 0%,#14161c 58%,#0f1116 100%)}
-.cover-top{display:flex;align-items:center;gap:clamp(14px,2vw,28px)}
-.cover-logo{width:clamp(70px,8.5vw,126px);height:auto;border-radius:18%;box-shadow:0 12px 30px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.15)}
-.cover-h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,5.6vw,84px);line-height:.96;margin:0;letter-spacing:.01em}
+/* Step cards (numbered 1, 2, 3...) */
+.steps{display:grid;gap:clamp(10px,1.3vw,18px)}
+.steps.c3{grid-template-columns:repeat(3,1fr)}
+.steps.c4{grid-template-columns:repeat(4,1fr)}
+.step-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,1.4vw,18px);display:flex;flex-direction:column;gap:8px}
+.step-num{width:clamp(26px,2.4vw,36px);height:clamp(26px,2.4vw,36px);border-radius:50%;background:var(--red);color:#fff;font-family:var(--display);font-weight:700;font-size:clamp(16px,1.5vw,22px);display:flex;align-items:center;justify-content:center;flex:none}
+.step-card h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(16px,1.65vw,23px)}
+.step-card p{margin:0;font-size:clamp(11.5px,1.1vw,16px);line-height:1.48;color:#dce0e8}
+
+/* Cover */
+.cover{justify-content:center;gap:clamp(14px,2vw,28px);background:radial-gradient(circle at 82% 24%,rgba(200,16,46,.32),transparent 46%),radial-gradient(circle at 14% 85%,rgba(240,180,41,.15),transparent 42%),linear-gradient(135deg,#120d10 0%,#14161c 58%,#0f1116 100%)}
+.cover-top{display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
+.cover-logo{width:clamp(68px,8vw,120px);height:auto;border-radius:18%;box-shadow:0 12px 30px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.15)}
+.cover-h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,5vw,76px);line-height:.98;margin:0}
 .cover-h1 span{color:var(--red)}
-.cover-sub{font-size:clamp(14px,1.7vw,25px);color:#dce0e8;margin:8px 0 0;max-width:34em;line-height:1.4}
-.cover-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.3vw,18px);margin-top:4px}
-.stat-box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:clamp(10px,1.2vw,16px)}
-.stat-box b{display:block;font-family:var(--display);font-size:clamp(22px,2.7vw,40px);line-height:1.05;color:var(--gold)}
-.stat-box span{font-size:clamp(10.5px,1vw,14px);color:var(--muted)}
+.cover-sub{font-size:clamp(14px,1.6vw,23px);color:#dce0e8;margin:8px 0 0;line-height:1.4}
+.toc{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.3vw,18px)}
+.toc-box{background:rgba(255,255,255,.04);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:clamp(10px,1.3vw,18px);cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
+.toc-box:hover{border-color:var(--gold);background:rgba(255,255,255,.07)}
+.toc-box.gold{border-top-color:var(--gold)}
+.toc-box.ok{border-top-color:var(--ok)}
+.toc-box small{display:block;font-family:var(--mono);font-size:clamp(10px,.9vw,13px);color:var(--gold);margin-bottom:4px}
+.toc-box b{display:block;font-family:var(--display);font-size:clamp(16px,1.65vw,23px);margin-bottom:3px}
+.toc-box span{font-size:clamp(10.5px,1vw,14px);color:var(--muted)}
 
-/* Slide 4: Tie-break flow */
-.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.flow-step{background:var(--card-hi);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:clamp(11px,1.05vw,15px);font-weight:600}
-.flow-step.hi{border-color:var(--red);background:var(--red-soft)}
-.flow-arr{color:var(--gold);font-weight:700}
+/* UI mockup strips */
+.mock-bar{background:#0f1116;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mock-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.mock-tab{font-size:clamp(10.5px,1vw,14px);padding:5px 11px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.mock-tab.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 
-/* Slide 5: Mini keypad visual */
-.kp-demo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:260px;width:100%;margin:4px auto 0}
-.kp-demo span{display:flex;align-items:center;justify-content:center;aspect-ratio:1.35;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:var(--display);font-weight:700;font-size:clamp(14px,1.4vw,20px)}
+/* Mini keypad */
+.kp-demo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:240px;width:100%;margin:4px auto 0}
+.kp-demo span{display:flex;align-items:center;justify-content:center;aspect-ratio:1.35;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:var(--display);font-weight:700;font-size:clamp(13px,1.35vw,19px)}
 .kp-demo span.x{color:#ff6b81;border-color:var(--red)}
 .kp-demo span.empty{background:transparent;border-color:transparent}
 
-/* Slide 6: Finals timeline */
-.timeline{display:grid;grid-template-columns:1.2fr 1.2fr 2.4fr 1.1fr;gap:8px}
-.t-node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(10px,1.2vw,16px);position:relative}
-.t-node b{display:block;font-family:var(--display);font-size:clamp(15px,1.6vw,23px);color:var(--gold)}
-.t-node .t-shots{font-family:var(--mono);font-size:clamp(10px,.95vw,13px);color:var(--muted);margin:2px 0 6px}
-.t-node p{margin:0;font-size:clamp(11px,1.05vw,15px);line-height:1.4;color:#dce0e8}
-.t-node.gold-box{border-color:var(--gold);background:linear-gradient(180deg,rgba(240,180,41,.14),var(--card))}
+/* Trouble table */
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa-row{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:clamp(11px,1.05vw,15px);line-height:1.45}
+.qa-row b{color:var(--gold)}
 
-/* Slide 8: Architecture diagram */
-.arch{display:grid;grid-template-columns:1.1fr auto 1.1fr auto 1.1fr;align-items:center;gap:12px}
-.arch-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(12px,1.4vw,18px);text-align:center}
-.arch-box b{display:block;font-family:var(--display);font-size:clamp(16px,1.7vw,24px);margin-bottom:4px}
-.arch-box p{margin:0;font-size:clamp(10.5px,1vw,14px);color:var(--muted);line-height:1.45}
-.arch-arr{font-family:var(--mono);font-size:clamp(16px,1.8vw,24px);color:var(--gold);text-align:center}
-
-/* Slide 9: Big metrics */
-.metric{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:10px;padding:clamp(14px,1.6vw,22px);text-align:center}
-.metric b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,54px);line-height:1;color:var(--gold)}
-.metric .m-lbl{margin-top:6px;font-size:clamp(11px,1.1vw,16px);font-weight:600}
-.metric .m-sub{margin-top:3px;font-size:clamp(10px,.95vw,13px);color:var(--muted)}
-
-/* Slide 10: Closing + live QR */
-.closing{display:grid;grid-template-columns:1.35fr .85fr;gap:clamp(16px,2.2vw,32px);align-items:center}
+/* Closing + live QR */
+.closing{display:grid;grid-template-columns:1.35fr .85fr;gap:clamp(16px,2.2vw,30px);align-items:center}
+.link-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.link-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.link-card:hover{border-color:var(--gold)}
+.link-card b{font-family:var(--display);font-size:clamp(15px,1.5vw,21px)}
+.link-card code{align-self:flex-start;font-size:clamp(10px,.9vw,13px)}
+.link-card span{font-size:clamp(10.5px,.95vw,13.5px);color:var(--muted)}
 .qr-card{background:#fff;color:#111;border-radius:14px;padding:clamp(14px,1.6vw,22px);text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.4)}
-.qr-card .qr-svg{width:min(100%,210px);margin:0 auto;line-height:0}
+.qr-card .qr-svg{width:min(100%,205px);margin:0 auto;line-height:0}
 .qr-card .qr-svg svg{width:100%;height:auto;display:block}
 .qr-card .qr-url{font-family:var(--mono);font-size:clamp(11px,1.05vw,14px);font-weight:600;color:var(--red);margin-top:8px}
 .qr-card .qr-cap{font-size:clamp(11px,1vw,14px);color:#444;margin-top:2px}
 
-/* Bottom presentation bar */
+/* Bottom bar */
 .toolbar{position:fixed;left:0;right:0;bottom:0;height:52px;background:rgba(13,14,18,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;z-index:30}
 .tb-group{display:flex;align-items:center;gap:8px}
-.toolbar button,.toolbar a{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.toolbar button:hover,.toolbar a:hover{border-color:#6b7280}
+.toolbar button{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.toolbar button:hover{border-color:#6b7280}
 .toolbar button.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 .toolbar .counter{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:56px;text-align:center}
 .prog{position:fixed;left:0;right:0;bottom:52px;height:3px;background:rgba(255,255,255,.06);z-index:31}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .25s ease}
 
-/* Overview grid mode (press G) */
+/* Grid overview (G) */
 body.grid-mode .stage{overflow-y:auto;align-items:flex-start;padding:20px 24px 72px}
 body.grid-mode .deck{width:100%;max-width:1280px;aspect-ratio:auto;background:transparent;border:0;box-shadow:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;overflow:visible}
 body.grid-mode .slide{position:relative;display:flex!important;aspect-ratio:16 / 9;border-radius:10px;border:2px solid var(--line);cursor:pointer;padding:14px 16px;overflow:hidden;transform:none!important}
 body.grid-mode .slide.active{border-color:var(--gold)}
 body.grid-mode .slide *{pointer-events:none}
 body.grid-mode .s-title{font-size:16px}
-body.grid-mode .cover-h1{font-size:24px}
-body.grid-mode .card p,body.grid-mode .card li,body.grid-mode .s-foot,body.grid-mode .kicker{font-size:9px}
-body.grid-mode .card h3{font-size:11px}
+body.grid-mode .cover-h1{font-size:22px}
+body.grid-mode .card p,body.grid-mode .card li,body.grid-mode .step-card p,body.grid-mode .s-foot,body.grid-mode .kicker{font-size:9px}
+body.grid-mode .card h3,body.grid-mode .step-card h3{font-size:11px}
 
-/* Clean 16:9 PDF export */
 @page{size:297mm 167mm;margin:0}
 @media print{
   html,body{height:auto;overflow:visible;background:#14161c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -166,10 +163,9 @@ body.grid-mode .card h3{font-size:11px}
 }
 @media (max-width:760px){
   .stage{padding:10px 10px 60px}
-  .grid-2,.grid-3,.grid-4,.timeline,.arch,.closing,.stat-strip{grid-template-columns:1fr}
+  .grid-2,.grid-3,.steps.c3,.steps.c4,.toc,.closing,.link-list{grid-template-columns:1fr}
   .deck{width:100%;aspect-ratio:auto;min-height:calc(100vh - 76px);overflow-y:auto}
   .slide{position:relative;min-height:calc(100vh - 76px)}
-  .arch-arr{transform:rotate(90deg)}
 }
 </style>
 </head>
@@ -177,456 +173,430 @@ body.grid-mode .card h3{font-size:11px}
 <div class="stage">
   <div class="deck" id="deck">
 
-    <!-- SLIDE 1: COVER -->
-    <section class="slide cover active" data-title="Cover">
-      <div class="cover-meta">
-        <span class="pill ok"><span class="dot"></span> LIVE · shooting.lnynano.com</span>
-        <span class="pill gold"><span class="l-th">ชมรมยิงปืน มหาวิทยาลัยธรรมศาสตร์</span><span class="l-en">Thammasat Shooting Club</span></span>
+    <!-- SLIDE 1: COVER / TABLE OF CONTENTS -->
+    <section class="slide cover active">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <span class="pill ok"><span class="dot"></span> shooting.lnynano.com</span>
+        <span class="pill gold"><span class="l-th">คู่มือการใช้งานสำหรับทุกคน</span><span class="l-en">User Manual · Step-by-Step Guide</span></span>
       </div>
       <div class="cover-top">
         <img class="cover-logo" src="img/logo.png" alt="Thammasat Shooting Club">
         <div>
-          <h1 class="cover-h1">TU Shooting <span>Scoreboard</span></h1>
+          <h1 class="cover-h1"><span class="l-th">วิธีใช้งาน <span>TU Shooting Scoreboard</span></span><span class="l-en">How to Use <span>TU Shooting Scoreboard</span></span></h1>
           <p class="cover-sub">
-            <span class="l-th">ระบบตารางคะแนนและบริหารจัดการแข่งขันยิงปืน ISSF แบบเรียลไทม์ — ครบจบตั้งแต่ลงทะเบียน กรอกคะแนน รอบชิง จอโปรเจกเตอร์ จนถึงเกียรติบัตร</span>
-            <span class="l-en">Real-time ISSF shooting competition scoreboard &amp; match management — from roster import and live scoring to finals, projector display, and medal certificates.</span>
+            <span class="l-th">คู่มือแบบเข้าใจง่ายทีละขั้นตอน สำหรับนักกีฬา ผู้ชม และเจ้าหน้าที่ชมรมยิงปืน มธ.</span>
+            <span class="l-en">Simple step-by-step guide for athletes, spectators, and Thammasat Shooting Club staff.</span>
           </p>
         </div>
       </div>
-      <div class="stat-strip">
-        <div class="stat-box"><b>8</b><span class="l-th">หน้าเว็บครบทุกบทบาท</span><span class="l-en">Purpose-built web pages</span></div>
-        <div class="stat-box"><b>ISSF</b><span class="l-th">รองรับรอบคัดเลือก + รอบชิง + ทีม</span><span class="l-en">Qualification, Finals &amp; Teams</span></div>
-        <div class="stat-box"><b>0 ฿</b><span class="l-th">รันบน GitHub Pages + Supabase</span><span class="l-en">Zero-cost static + Supabase stack</span></div>
-        <div class="stat-box"><b>TH/EN</b><span class="l-th">2 ภาษา · โหมดสว่าง/มืด</span><span class="l-en">Bilingual · Light &amp; Dark mode</span></div>
+      <div class="toc">
+        <button type="button" class="toc-box ok" data-jump="1">
+          <small><span class="l-th">ส่วนที่ 1 · สไลด์ 2–3</span><span class="l-en">PART 1 · SLIDES 2–3</span></small>
+          <b><span class="l-th">🎯 ผู้ชม &amp; นักกีฬา</span><span class="l-en">🎯 Spectators &amp; Athletes</span></b>
+          <span class="l-th">เปิดดูผลสด ค้นหาชื่อ ดูคะแนนรายนัด และดูรอบชิง</span>
+          <span class="l-en">Check live scores, search names, view shot details &amp; finals</span>
+        </button>
+        <button type="button" class="toc-box" data-jump="3">
+          <small><span class="l-th">ส่วนที่ 2 · สไลด์ 4–8</span><span class="l-en">PART 2 · SLIDES 4–8</span></small>
+          <b><span class="l-th">📝 เจ้าหน้าที่กรอกคะแนน</span><span class="l-en">📝 Scoring Staff</span></b>
+          <span class="l-th">สร้างแมตช์ วางรายชื่อ กรอกคะแนน รอบชิง พิมพ์และเกียรติบัตร</span>
+          <span class="l-en">Create match, import list, score entry, finals, print &amp; certificates</span>
+        </button>
+        <button type="button" class="toc-box gold" data-jump="8">
+          <small><span class="l-th">ส่วนที่ 3 · สไลด์ 9–10</span><span class="l-en">PART 3 · SLIDES 9–10</span></small>
+          <b><span class="l-th">🖥️ จอใหญ่ &amp; แก้ปัญหา</span><span class="l-en">🖥️ Projector &amp; Quick Help</span></b>
+          <span class="l-th">ปุ่มควบคุมจอโปรเจกเตอร์ แก้ปัญหาหน้างาน และ QR ใช้งานจริง</span>
+          <span class="l-en">Projector controls, troubleshooting &amp; live QR links</span>
+        </button>
       </div>
     </section>
 
-    <!-- SLIDE 2: PROBLEM VS SOLUTION -->
-    <section class="slide" data-title="Problem & Solution">
+    <!-- SLIDE 2: SPECTATORS STEP 1 -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">01 · WHY WE BUILT THIS</div>
-          <h2 class="s-title"><span class="l-th">จากงานกระดาษ/Excel สู่<span>ระบบผลสดครบวงจร</span></span><span class="l-en">From Manual Sheets to <span>Live Match Control</span></span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 1 · สำหรับผู้ชมและนักกีฬา</span><span class="l-en">PART 1 · FOR SPECTATORS &amp; ATHLETES</span></div>
+          <h2 class="s-title"><span class="l-th">เปิดดู<span>ผลคะแนนสด</span>ใน 3 ขั้นตอน</span><span class="l-en">Check <span>Live Scores</span> in 3 Easy Steps</span></h2>
         </div>
         <span class="s-num">02 / 10</span>
       </div>
       <div class="s-body">
-        <div class="grid-2">
-          <div class="card">
-            <h3><span class="l-th">⚠️ ปัญหาเดิมในวันแข่งขัน</span><span class="l-en">⚠️ Traditional Match-Day Pain Points</span></h3>
-            <ul class="l-th">
-              <li><b>รอนานกว่าจะรู้ผล:</b> ต้องคีย์คะแนนลง Excel ทีละผลัดแล้วค่อยปริ้นต์แปะบอร์ด</li>
-              <li><b>ช่วยกันกรอกไม่ได้:</b> ไฟล์เดียวแก้พร้อมกันหลายคนไม่ได้ หรือเสี่ยงทับข้อมูลกัน</li>
-              <li><b>กติกา Tie-break &amp; รอบชิงซับซ้อน:</b> เสี่ยงคำนวณพลาดเวลาเร่งรีบ (X-count, นับชุดย้อนหลัง, Shoot-off)</li>
-              <li><b>งานเอกสารซ้ำซ้อน:</b> ต้องจัดรูปแบบใหม่ทุกครั้งสำหรับใบสรุปผล โพเดียม และเกียรติบัตร</li>
-            </ul>
-            <ul class="l-en">
-              <li><b>Delayed results:</b> Waiting to tally paper/Excel sheets after each relay before posting scores.</li>
-              <li><b>Single-scorer bottleneck:</b> Multiple staff cannot safely enter scores into one file simultaneously.</li>
-              <li><b>Error-prone tie-breaks &amp; finals:</b> Countbacks, team rules, and shoot-offs are stressful to calculate manually.</li>
-              <li><b>Repetitive paperwork:</b> Re-typing winners for print sheets, award slides, and certificates.</li>
-            </ul>
+        <div class="steps c3">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3><span class="l-th">สแกน QR หรือเปิดเว็บ</span><span class="l-en">Scan QR or Open Website</span></h3>
+            <p class="l-th">สแกน QR ที่ติดหน้าสนาม หรือพิมพ์ <code>shooting.lnynano.com</code> ในมือถือได้เลย <b>ไม่ต้องสมัคร ไม่ต้องล็อกอิน</b></p>
+            <p class="l-en">Scan the QR poster at the range or visit <code>shooting.lnynano.com</code> — <b>no account or sign-in needed</b>.</p>
           </div>
-          <div class="card ok">
-            <h3><span class="l-th">✅ สิ่งที่ TU Shooting Scoreboard แก้ให้</span><span class="l-en">✅ Solved by TU Shooting Scoreboard</span></h3>
-            <ul class="l-th">
-              <li><b>ผลสดทันทีทุกหน้าจอ:</b> เจ้าหน้าที่กรอกปุ๊บ มือถือผู้ชมและจอโปรเจกเตอร์อัปเดตทันที</li>
-              <li><b>กรอกพร้อมกันได้หลายคน:</b> ระบบบันทึกเฉพาะช่องที่แก้ ไม่ทับงานกัน พร้อมคิวกันเน็ตหลุด</li>
-              <li><b>คำนวณกติกา ISSF อัตโนมัติ:</b> จัดอันดับ, Tie-break, ทีมครบจำนวน, DNS/DNF/DSQ, Penalty และรอบชิง</li>
-              <li><b>เอกสารพร้อมใช้ในคลิกเดียว:</b> ใบสรุปผล A4, โพเดียม, เกียรติบัตร, QR โปสเตอร์ และไฟล์ Excel จริง</li>
-            </ul>
-            <ul class="l-en">
-              <li><b>Instant live updates:</b> Scores appear on spectator phones and venue projectors within a second.</li>
-              <li><b>True multi-staff scoring:</b> Field-level patches prevent overwrites, backed by an offline queue.</li>
-              <li><b>Automated ISSF rules:</b> Rankings, tie-breaks, full-team rules, DNS/DNF/DSQ, penalties, and Finals.</li>
-              <li><b>One-click outputs:</b> A4 print sheets, projector podium, medal certificates, QR posters, and native <code>.xlsx</code>.</li>
-            </ul>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3><span class="l-th">ดูจุดสีเขียว LIVE</span><span class="l-en">Look for the Green LIVE Dot</span></h3>
+            <p class="l-th">เมื่อเห็นจุดสีเขียว <code>● LIVE</code> มุมขวาบน คะแนนจะอัปเดตให้เองอัตโนมัติตลอดเวลา ไม่ต้องกดรีเฟรชหน้าเว็บ</p>
+            <p class="l-en">A green <code>● LIVE</code> dot in the top-right means scores update automatically — no need to refresh.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3><span class="l-th">เลือกแท็บประเภทที่ต้องการ</span><span class="l-en">Pick Your Category Tab</span></h3>
+            <p class="l-th">กดเลือกแท็บด้านบนเพื่อดู <b>บุคคลหญิง / ทีมหญิง / บุคคลชาย / ทีมชาย / ทั่วไป</b> (พร้อมเลขจำนวนนักกีฬา)</p>
+            <p class="l-en">Tap the top tabs to switch between <b>Women / Women Team / Men / Men Team / Open</b>.</p>
+          </div>
+        </div>
+        <div class="mock-bar">
+          <div class="mock-tabs">
+            <span class="mock-tab on"><span class="l-th">บุคคลหญิง 12</span><span class="l-en">Women 12</span></span>
+            <span class="mock-tab"><span class="l-th">ทีมหญิง 3</span><span class="l-en">Women team 3</span></span>
+            <span class="mock-tab"><span class="l-th">บุคคลชาย 10</span><span class="l-en">Men 10</span></span>
+            <span class="mock-tab"><span class="l-th">ทีมชาย 2</span><span class="l-en">Men team 2</span></span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="pill red"><span class="l-th">● กำลังยิง: ผลัด 2</span><span class="l-en">● Now shooting: Relay 2</span></span>
+            <span class="pill ok"><span class="dot"></span> LIVE</span>
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือผู้ชมและนักกีฬา</span><span class="l-en">Spectator &amp; Athlete Guide</span></div>
     </section>
 
-    <!-- SLIDE 3: SYSTEM OVERVIEW -->
-    <section class="slide" data-title="Pages & Roles">
+    <!-- SLIDE 3: SPECTATORS STEP 2 -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">02 · SYSTEM OVERVIEW</div>
-          <h2 class="s-title"><span class="l-th">ครบทุกบทบาทใน<span>เว็บเดียว</span></span><span class="l-en">One Web App, <span>Every Competition Role</span></span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 1 · สำหรับผู้ชมและนักกีฬา</span><span class="l-en">PART 1 · FOR SPECTATORS &amp; ATHLETES</span></div>
+          <h2 class="s-title"><span class="l-th">ค้นหาชื่อ ดูรายนัด และ<span>ดูผลรอบชิง</span></span><span class="l-en">Search, Shot Details &amp; <span>Finals View</span></span></h2>
         </div>
         <span class="s-num">03 / 10</span>
       </div>
       <div class="s-body">
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="card accent">
-            <h3><span class="l-th">📱 ผู้ชมและนักกีฬา</span><span class="l-en">📱 Spectators &amp; Athletes</span></h3>
+            <h3><span class="l-th">🔎 หาชื่อตัวเอง &amp; ดูคะแนนละเอียด</span><span class="l-en">🔎 Find Yourself &amp; Inspect Scores</span></h3>
             <ul class="l-th">
-              <li><code>index.html</code> — ตารางผลสด, ค้นหา, กรองผลัด, แตะดูรายนัด, สลับดูรอบชิง/คัดเลือก</li>
-              <li><code>results.html</code> — คลังผลการแข่งขันย้อนหลัง ค้นหาและพิมพ์ย้อนหลังได้</li>
-              <li><code>guide.html</code> — คู่มือฉบับย่อ 2 ภาษา พิมพ์เป็น PDF แจกได้</li>
+              <li><b>ช่องค้นหา:</b> พิมพ์ชื่อนักกีฬา หรือชื่อมหาวิทยาลัย เช่น <code>TU</code> เพื่อกรองทันที (อันดับที่โชว์ยังคงเป็นอันดับจริง)</li>
+              <li><b>กรองตามผลัด:</b> เลือกผลัดที่ต้องการจากช่อง <b>ผลัด</b> เพื่อดูเฉพาะคนที่ยิงรอบเดียวกัน</li>
+              <li><b>แตะที่ชื่อนักกีฬา:</b> เปิดการ์ดดูคะแนนแยกแต่ละชุด (<code>S1–S6</code>), คะแนนทีละนัด, ค่าเฉลี่ย และจำนวน 10/X</li>
             </ul>
             <ul class="l-en">
-              <li><code>index.html</code> — Live board, search, relay filter, shot-by-shot modal, Final/Qual toggle.</li>
-              <li><code>results.html</code> — Searchable archive of all past club competitions.</li>
-              <li><code>guide.html</code> — Printable bilingual quick-start handout.</li>
+              <li><b>Search box:</b> Type an athlete or university name to filter instantly (real competition ranks stay intact).</li>
+              <li><b>Relay filter:</b> Pick a relay to view only shooters firing in that relay.</li>
+              <li><b>Tap any name:</b> Opens a popup showing series totals (<code>S1–S6</code>), shot-by-shot scores, average, and 10s/Xs.</li>
             </ul>
           </div>
           <div class="card gold">
-            <h3><span class="l-th">🖥️ จอใหญ่ในสนาม</span><span class="l-en">🖥️ Range Projector &amp; Signage</span></h3>
+            <h3><span class="l-th">🏆 สัญลักษณ์สำคัญ &amp; เมนูมุมขวาบน</span><span class="l-en">🏆 Badges, Finals Toggle &amp; Top Menu</span></h3>
             <ul class="l-th">
-              <li><code>board.html</code> — ตัวใหญ่คมชัด แบ่งหน้า/สลับแท็บอัตโนมัติ แสดงป้ายผลัดที่กำลังยิง</li>
-              <li><b>โหมดรอบชิง + นาฬิกานับถอยหลัง</b> ที่ซิงก์เวลาตรงกับเครื่องเจ้าหน้าที่</li>
-              <li><b>โหมดโพเดียม</b> 3 อันดับแรกตอนมอบรางวัล</li>
-              <li><code>qr.html</code> — โปสเตอร์ QR พิมพ์ติดหน้าสนามให้ผู้ชมสแกน</li>
+              <li><b>ป้าย <code>Q</code> + เส้นประสีแดง:</b> แสดง 8 อันดับแรกในรอบคัดเลือกที่ได้เข้ารอบชิงชนะเลิศ</li>
+              <li><b>ปุ่ม <span class="btn-chip">รอบชิง | รอบคัดเลือก</span>:</b> ระหว่างแข่งรอบชิง กดสลับกลับไปดูอันดับรอบคัดเลือกได้ทุกเมื่อ</li>
+              <li><b>ปุ่ม <span class="btn-chip">ผลย้อนหลัง</span>:</b> เปิดดูและพิมพ์ผลของการแข่งขันครั้งก่อน ๆ ทั้งหมด</li>
+              <li><b>ปุ่ม <span class="btn-chip">TH / EN</span> &amp; <span class="btn-chip">☀ / ☾</span>:</b> เปลี่ยนภาษาและโหมดสว่าง/มืดได้ตามถนัด</li>
             </ul>
             <ul class="l-en">
-              <li><code>board.html</code> — Large-type display with auto-pagination, tab cycling, and "Now shooting" banner.</li>
-              <li><b>Finals &amp; countdown timer</b> synced to server time.</li>
-              <li><b>Award Podium</b> mode for medal ceremonies.</li>
-              <li><code>qr.html</code> — Printable range QR code poster.</li>
-            </ul>
-          </div>
-          <div class="card ok">
-            <h3><span class="l-th">🛠️ เจ้าหน้าที่และเอกสาร</span><span class="l-en">🛠️ Staff &amp; Official Outputs</span></h3>
-            <ul class="l-th">
-              <li><code>staff.html</code> — สร้างแมตช์, นำเข้า Excel, กรอกคะแนน, จัดการรอบชิง, ประวัติ + ย้อนกลับ, ล็อกผล</li>
-              <li><code>print.html</code> — ใบสรุปผล A4 แนวนอน ขาว-ดำ พร้อมช่องเซ็นชื่อกรรมการ</li>
-              <li><code>certificate.html</code> — เกียรติบัตร A4 แนวนอน 1 ใบต่อผู้ได้เหรียญ (บุคคล &amp; ทีม)</li>
-            </ul>
-            <ul class="l-en">
-              <li><code>staff.html</code> — Match setup, Excel import, score entry, Finals control, audit undo, competition lock.</li>
-              <li><code>print.html</code> — Black-and-white A4 official result sheets with judge signature lines.</li>
-              <li><code>certificate.html</code> — Ready-to-print A4 medal certificates (individual &amp; counted team members).</li>
+              <li><b><code>Q</code> badge + red dashed line:</b> Marks the top 8 qualifiers advancing to the Final.</li>
+              <li><b><span class="btn-chip">Final | Qualification</span> toggle:</b> During a final, switch back to see qualification rankings anytime.</li>
+              <li><b><span class="btn-chip">Past results</span>:</b> Browse and print results from previous competitions.</li>
+              <li><b><span class="btn-chip">TH / EN</span> &amp; <span class="btn-chip">☀ / ☾</span>:</b> Switch language and light/dark theme in the top-right corner.</li>
             </ul>
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือผู้ชมและนักกีฬา</span><span class="l-en">Spectator &amp; Athlete Guide</span></div>
     </section>
 
-    <!-- SLIDE 4: ISSF SCORING ENGINE -->
-    <section class="slide" data-title="ISSF Scoring Rules">
+    <!-- SLIDE 4: STAFF STEP 1 - SETUP & IMPORT -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">03 · SCORING ENGINE</div>
-          <h2 class="s-title"><span class="l-th">กติกาคะแนน <span>ISSF</span> ครบและแม่นยำ</span><span class="l-en">Accurate <span>ISSF</span> Qualification &amp; Team Rules</span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 2 · สำหรับเจ้าหน้าที่ (ก่อนเริ่มแข่ง)</span><span class="l-en">PART 2 · FOR STAFF (BEFORE THE MATCH)</span></div>
+          <h2 class="s-title"><span class="l-th">ขั้นที่ 1: <span>สร้างการแข่งขัน</span>และใส่รายชื่อ</span><span class="l-en">Step 1: <span>Create Match</span> &amp; Add Athletes</span></h2>
         </div>
         <span class="s-num">04 / 10</span>
       </div>
       <div class="s-body">
-        <div class="grid-2">
-          <div class="card accent">
-            <h3><span class="l-th">🎯 รายการและประเภทที่รองรับ</span><span class="l-en">🎯 Events &amp; Categories</span></h3>
-            <ul class="l-th">
-              <li><b>10m Air Pistol</b> (60 / 40 / 30 นัด) — เต็มหน่วย + <code>X</code></li>
-              <li><b>10m Air Rifle</b> (60 / 40 / 30 นัด) — ทศนิยม <code>0.0–10.9</code></li>
-              <li><b>50m Rifle 3P</b> (60 นัด) &amp; <b>25m Pistol</b> (60 นัด)</li>
-              <li><b>3 หมวดการแข่งขัน:</b> หญิง (<code>W</code>), ชาย (<code>M</code>) และ <b>ทั่วไป / ผสม (<code>O</code>)</b> <span class="muted">(ซ่อนอัตโนมัติในหน้าผู้ชมเมื่อไม่ได้ใช้)</span></li>
-            </ul>
-            <ul class="l-en">
-              <li><b>10m Air Pistol</b> (60 / 40 / 30 shots) — Integer + <code>X</code></li>
-              <li><b>10m Air Rifle</b> (60 / 40 / 30 shots) — Decimal <code>0.0–10.9</code></li>
-              <li><b>50m Rifle 3P</b> (60 shots) &amp; <b>25m Pistol</b> (60 shots)</li>
-              <li><b>3 Categories:</b> Women (<code>W</code>), Men (<code>M</code>), and <b>Open / Mixed (<code>O</code>)</b> (auto-hidden on public views when unused).</li>
-            </ul>
+        <div class="steps c4">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3><span class="l-th">ล็อกอินหน้า Staff</span><span class="l-en">Sign In</span></h3>
+            <p class="l-th">เปิด <code>shooting.lnynano.com/staff.html</code> แล้วกรอกอีเมลและรหัสผ่านเจ้าหน้าที่</p>
+            <p class="l-en">Go to <code>shooting.lnynano.com/staff.html</code> and log in with your staff account.</p>
           </div>
-          <div class="card gold">
-            <h3><span class="l-th">⚖️ การตัดสินอันดับ ทีม และกรณีพิเศษ</span><span class="l-en">⚖️ Tie-Breaks, Teams &amp; Edge Cases</span></h3>
-            <div class="flow">
-              <span class="flow-step hi"><span class="l-th">คะแนนรวม</span><span class="l-en">Total</span></span><span class="flow-arr">→</span>
-              <span class="flow-step">X</span><span class="flow-arr">→</span>
-              <span class="flow-step"><span class="l-th">ชุดสุดท้ายย้อนหลัง</span><span class="l-en">Last Series</span></span><span class="flow-arr">→</span>
-              <span class="flow-step"><span class="l-th">นัดสุดท้ายย้อนหลัง</span><span class="l-en">Last Shot</span></span>
-            </div>
-            <ul class="l-th">
-              <li><b>สถานะ &amp; โทษ:</b> รองรับ <code>DNS</code>, <code>DNF</code>, <code>DSQ</code> และหักคะแนนโทษ (<code>Penalty</code>) โดยไม่แก้คะแนนยิงจริง</li>
-              <li><b>ทีมครบจำนวน:</b> รวมกลุ่มอัตโนมัติ (<code>TU</code> = <code>tu</code>), บังคับครบคนตามกติกาเป็นค่าเริ่มต้น (เปิดอนุญาตทีมไม่ครบได้) + นับชุดสุดท้ายย้อนหลัง</li>
-              <li><b>เส้นตัดรอบ Top 8:</b> แสดงป้าย <code>Q</code> และเส้นประคั่นผู้เข้ารอบชิงอัตโนมัติ</li>
-            </ul>
-            <ul class="l-en">
-              <li><b>Statuses &amp; Penalties:</b> Full <code>DNS</code>, <code>DNF</code>, <code>DSQ</code> support plus rule penalty deductions without altering raw shot data.</li>
-              <li><b>Smart Teams:</b> Case/space-normalized grouping, strict full-team default (optional partial-team override), and team series countback.</li>
-              <li><b>Top-8 Cutline:</b> Automatic <code>Q</code> badge &amp; dashed cutoff line for events with Finals.</li>
-            </ul>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3><span class="l-th">สร้างรายการแข่ง</span><span class="l-en">New Competition</span></h3>
+            <p class="l-th">กด <span class="btn-chip">+ สร้างการแข่งขัน</span> ตั้งชื่อ เลือกรายการ (ปืนสั้น/ยาว 60/40/30 นัด) และจำนวนนับทีม (2–4 คน)</p>
+            <p class="l-en">Click <span class="btn-chip">+ New competition</span>, enter a name, pick the event and team size (2–4).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3><span class="l-th">วางรายชื่อจาก Excel</span><span class="l-en">Paste from Excel</span></h3>
+            <p class="l-th">กด <span class="btn-chip">วางจาก Excel</span> เรียงคอลัมน์: <code>ชื่อ · สังกัด · ประเภท(W/M/O) · ผลัด · ลู่</code> แล้วกดนำเข้า (ระบบข้ามชื่อซ้ำให้เอง)</p>
+            <p class="l-en">Click <span class="btn-chip">Paste from Excel</span> (columns: <code>name · team · cat W/M/O · relay · lane</code>) and import (duplicates skipped automatically).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3><span class="l-th">เปิดแสดง &amp; พิมพ์ QR</span><span class="l-en">Publish &amp; Print QR</span></h3>
+            <p class="l-th">กด <span class="btn-chip red">ตั้งเป็นรายการที่แสดง</span> เพื่อให้หน้าแรกและจอใหญ่โชว์แมตช์นี้ แล้วกด <span class="btn-chip">QR โปสเตอร์</span> พิมพ์ติดหน้าสนาม</p>
+            <p class="l-en">Click <span class="btn-chip red">Set as displayed</span> to show it live, then print the <span class="btn-chip">QR poster</span> for the venue.</p>
           </div>
         </div>
+        <div class="mock-bar">
+          <span class="muted" style="font-size:clamp(11px,1.05vw,15px)"><span class="l-th">💡 <b>ทิปสำคัญเรื่องทีม:</b> สะกดชื่อสังกัดของทีมเดียวกันให้เหมือนกัน เช่น <code>TU</code> (ระบบมอง <code>TU</code> กับ <code>tu</code> เหมือนกัน แต่ <code>T.U.</code> คือคนละทีม)</span><span class="l-en">💡 <b>Team tip:</b> Spell university/team names consistently (<code>TU</code> and <code>tu</code> match, but <code>T.U.</code> is treated as a different team).</span></span>
+        </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 1</span><span class="l-en">Staff Guide — Step 1</span></div>
     </section>
 
-    <!-- SLIDE 5: STAFF WORKFLOW & RELIABILITY -->
-    <section class="slide" data-title="Staff Workflow">
+    <!-- SLIDE 5: STAFF STEP 2 - SCORE ENTRY -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">04 · STAFF CONSOLE</div>
-          <h2 class="s-title"><span class="l-th">ออกแบบเพื่อ<span>ความเร็วและความอุ่นใจ</span>หน้าสนาม</span><span class="l-en">Built for <span>Fast, Bulletproof</span> Range Scoring</span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 2 · สำหรับเจ้าหน้าที่ (ระหว่างแข่ง)</span><span class="l-en">PART 2 · FOR STAFF (DURING THE MATCH)</span></div>
+          <h2 class="s-title"><span class="l-th">ขั้นที่ 2: <span>วิธีกรอกคะแนน</span> (คอมและมือถือ)</span><span class="l-en">Step 2: <span>Entering Scores</span> (PC &amp; Mobile)</span></h2>
         </div>
         <span class="s-num">05 / 10</span>
       </div>
       <div class="s-body">
         <div class="grid-2">
           <div class="card accent">
-            <h3><span class="l-th">⌨️ กรอกง่ายทั้งคอม มือถือ และแท็บเล็ต</span><span class="l-en">⌨️ Fast Entry on Desktop, Tablet &amp; Phone</span></h3>
-            <p class="l-th">เลือกกรอกได้ทั้ง <b>รวมชุด</b> (<code>89-1x</code>) และ <b>ทีละนัด</b> พร้อมแป้นกดแบบโทรศัพท์บนจอสัมผัส ค้นหาและกรองผลัดได้ทันที</p>
-            <p class="l-en">Supports both <b>Series total</b> (<code>89-1x</code>) and <b>Per-shot</b> entry with a touch phone-dial keypad, plus instant search &amp; relay filtering.</p>
+            <h3><span class="l-th">📝 เลือกโหมดกรอกได้ 2 แบบ</span><span class="l-en">📝 Two Score Entry Modes</span></h3>
+            <ol class="l-th">
+              <li>พิมพ์ชื่อในช่อง <b>ค้นหา</b> หรือเลือก <b>ผลัด</b> แล้วคลิกชื่อนักกีฬา</li>
+              <li><b>โหมดรวมชุด:</b> พิมพ์คะแนนของแต่ละชุดแล้วกด <code>Enter</code><br>• ปืนสั้น: <code>89-1x</code> หรือ <code>89</code> &nbsp;·&nbsp; ปืนยาว: <code>102.4</code></li>
+              <li><b>โหมดทีละนัด:</b> พิมพ์ทีละนัด ระบบเลื่อนช่องให้เอง<br>• ปืนสั้น: <code>0–10</code> หรือ <code>X</code> &nbsp;·&nbsp; ปืนยาว: <code>0.0–10.9</code></li>
+              <li><b>บันทึกอัตโนมัติ:</b> รอเห็น <span class="pill ok">✓ บันทึกแล้ว</span> มุมขวา — หลายคนช่วยกันกรอกพร้อมกันได้ไม่ทับกัน!</li>
+            </ol>
+            <ol class="l-en">
+              <li>Find the athlete via <b>Search</b> or <b>Relay</b>, then click their row.</li>
+              <li><b>Series total:</b> Type the 10-shot series and press <code>Enter</code><br>• Pistol: <code>89-1x</code> or <code>89</code> &nbsp;·&nbsp; Rifle: <code>102.4</code></li>
+              <li><b>Per shot:</b> Type each shot; cursor advances automatically<br>• Pistol: <code>0–10</code> or <code>X</code> &nbsp;·&nbsp; Rifle: <code>0.0–10.9</code></li>
+              <li><b>Auto-save:</b> Watch for <span class="pill ok">✓ Saved</span> — multiple staff can enter scores together without conflicts.</li>
+            </ol>
+          </div>
+          <div class="card gold">
+            <h3><span class="l-th">📱 แป้นกดบนจอ (มือถือ / แท็บเล็ต)</span><span class="l-en">📱 On-Screen Keypad (Phone / Tablet)</span></h3>
+            <p class="l-th">บนหน้าจอสัมผัส แป้นกดแบบโทรศัพท์จะเด้งขึ้นมาอัตโนมัติ (หรือกดปุ่ม <span class="btn-chip">⌨</span> เปิด/ปิดเองได้)</p>
+            <p class="l-en">Touch devices automatically open a phone-style keypad (toggle anytime with <span class="btn-chip">⌨</span>).</p>
             <div class="kp-demo" aria-hidden="true">
               <span>1</span><span>2</span><span>3</span><span>⌫</span>
               <span>4</span><span>5</span><span>6</span><span class="x">X</span>
               <span>7</span><span>8</span><span>9</span><span>10</span>
               <span class="empty"></span><span>0</span><span class="empty"></span><span class="empty"></span>
             </div>
-          </div>
-          <div class="card ok">
-            <h3><span class="l-th">🛡️ ระบบป้องกันความผิดพลาดครบทุกจุด</span><span class="l-en">🛡️ Built-In Match-Day Safeguards</span></h3>
-            <ul class="l-th">
-              <li><b>กรอกพร้อมกันไม่ทับกัน:</b> ส่งเฉพาะช่องที่แก้ไข (Patch RPC)</li>
-              <li><b>กันเน็ตหลุด:</b> เก็บคิวใน <code>localStorage</code> ส่งซ้ำอัตโนมัติเมื่อเน็ตกลับมา</li>
-              <li><b>วางจาก Excel กันชื่อซ้ำ:</b> ตรวจและข้ามรายชื่อซ้ำให้อัตโนมัติ</li>
-              <li><b>ประวัติการแก้ไข + ย้อนกลับ + กู้คืน:</b> เห็นว่าใครแก้อะไรเมื่อไร กู้คืนได้แม้กระทั่งนักกีฬารอบชิงที่เผลอลบ</li>
-              <li><b>🔒 ล็อกผลทางการ:</b> ป้องกันการแก้คะแนนหรือลบแมตช์หลังจบงาน</li>
-            </ul>
-            <ul class="l-en">
-              <li><b>Zero overwrite conflicts:</b> Field-level patch RPCs let multiple staff edit safely at once.</li>
-              <li><b>Offline-resilient queue:</b> Persisted in <code>localStorage</code> with automatic retry on reconnect.</li>
-              <li><b>Excel paste + duplicate guard:</b> Detects and skips duplicate rows automatically.</li>
-              <li><b>Full audit trail:</b> Who changed what &amp; when, with 1-click Undo and full-row Restore.</li>
-              <li><b>🔒 Official Lock:</b> Blocks edits and deletion in both UI and database once finalized.</li>
-            </ul>
+            <p class="muted" style="text-align:center"><span class="l-th">ปืนสั้นแตะ 1 ครั้ง/นัด · ปืนยาวแตะ 2 ครั้ง (จำนวนเต็ม → ทศนิยม)</span><span class="l-en">Pistol: 1 tap/shot · Rifle: 2 taps (whole number → decimal)</span></p>
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 2</span><span class="l-en">Staff Guide — Step 2</span></div>
     </section>
 
-    <!-- SLIDE 6: ISSF FINALS -->
-    <section class="slide" data-title="ISSF Finals">
+    <!-- SLIDE 6: STAFF SPECIAL CASES & UNDO -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">05 · ISSF FINALS MODE</div>
-          <h2 class="s-title"><span class="l-th">รอบชิงชนะเลิศและ<span>นาฬิกาจับเวลาสด</span></span><span class="l-en">Live ISSF <span>Finals &amp; Synced Shot Timer</span></span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 2 · สำหรับเจ้าหน้าที่ (กรณีพิเศษ)</span><span class="l-en">PART 2 · FOR STAFF (SPECIAL CASES)</span></div>
+          <h2 class="s-title"><span class="l-th">ผลัดกำลังยิง, <span>DNS / DSQ</span>, หักโทษ และย้อนกลับ</span><span class="l-en">Active Relay, <span>DNS / DSQ</span>, Penalties &amp; Undo</span></h2>
         </div>
         <span class="s-num">06 / 10</span>
       </div>
       <div class="s-body">
-        <div class="timeline">
-          <div class="t-node">
-            <b>S1 · Series 1</b>
-            <div class="t-shots">Shots 1–5 · 250s</div>
-            <p class="l-th">ยิงชุดแรก 5 นัด เรียงอันดับสดจาก 0</p>
-            <p class="l-en">First 5-shot series starting from zero.</p>
+        <div class="grid-2">
+          <div class="card accent">
+            <h3><span class="l-th">🚩 ระหว่างแข่ง: ผลัด &amp; สถานะพิเศษ</span><span class="l-en">🚩 Active Relay, Statuses &amp; Penalties</span></h3>
+            <ul class="l-th">
+              <li><b>บอกผลัดที่กำลังยิง:</b> เลือกผลัดที่ช่อง <b>กำลังยิง</b> ด้านบน → จอใหญ่และหน้าผู้ชมจะไฮไลต์นักกีฬาในผลัดนั้นทันที</li>
+              <li><b>ตั้งสถานะในใบคะแนน:</b><br>• <code>DNS</code> = ไม่มาแข่ง (ไม่ติดอันดับ / ไม่นับทีม)<br>• <code>DNF</code> = ยิงไม่จบ (ติดอันดับตามคะแนนที่ยิงได้)<br>• <code>DSQ</code> = ถูกตัดสิทธิ์ (ไม่ติดอันดับ / ไม่นับทีม)</li>
+              <li><b>หักคะแนนโทษ (Penalty):</b> กรอกตัวเลขที่ถูกหัก เช่น <code>2</code> → ระบบหักออกจากคะแนนรวมให้เองโดยไม่ทับคะแนนยิงจริง</li>
+            </ul>
+            <ul class="l-en">
+              <li><b>Highlight current relay:</b> Select the relay in <b>Now shooting</b> at the top — highlights those rows live.</li>
+              <li><b>Athlete Status (in score card):</b><br>• <code>DNS</code> = Did Not Start (unranked, excluded from team)<br>• <code>DNF</code> = Did Not Finish (ranked by score achieved)<br>• <code>DSQ</code> = Disqualified (unranked, excluded from team)</li>
+              <li><b>Rule Penalty:</b> Type deducted points (e.g. <code>2</code>) — automatically subtracted from total while keeping raw shots intact.</li>
+            </ul>
           </div>
-          <div class="t-node">
-            <b>S2 · Series 2</b>
-            <div class="t-shots">Shots 6–10 · 250s</div>
-            <p class="l-th">ยิงชุดที่สอง 5 นัด ก่อนเริ่มคัดออก</p>
-            <p class="l-en">Second 5-shot series before eliminations.</p>
-          </div>
-          <div class="t-node">
-            <b><span class="l-th">คัดออกทุก 2 นัด</span><span class="l-en">Eliminations (×2)</span></b>
-            <div class="t-shots">Shots 12, 14, 16, 18, 20, 22 · 50s</div>
-            <p class="l-th">คัดคนคะแนนต่ำสุดออกอัตโนมัติ พร้อมช่องยิงตัดสิน (Shoot-off) ทันทีเมื่อเท่ากัน</p>
-            <p class="l-en">Lowest shooter eliminated automatically; instant Shoot-off box on ties.</p>
-          </div>
-          <div class="t-node gold-box">
-            <b>🥇 <span class="l-th">ชิงทอง</span><span class="l-en">Gold Match</span></b>
-            <div class="t-shots">Shot 24 · 50s</div>
-            <p class="l-th">ตัดสินเหรียญทอง/เงิน และอัปเดตโพเดียม + เกียรติบัตรอัตโนมัติ</p>
-            <p class="l-en">Decides Gold/Silver and feeds Podium &amp; Certificates automatically.</p>
-          </div>
-        </div>
-        <div class="grid-3">
-          <div class="card">
-            <h3><span class="l-th">🎲 เริ่มยืดหยุ่น</span><span class="l-en">🎲 Flexible Setup</span></h3>
-            <p class="l-th">ดึง <b>Top 8 จากรอบคัดเลือก</b> หรือ <b>เลือกเอง 2–8 คน</b> (รอบชิงสนุก ๆ) พร้อมสุ่มตำแหน่งยืนยิงแบบ ISSF</p>
-            <p class="l-en">Start from <b>Top 8 qualification</b> or <b>pick 2–8 athletes</b> manually, with optional ISSF random draw.</p>
-          </div>
-          <div class="card">
-            <h3><span class="l-th">⏱️ นาฬิกาเวลาเซิร์ฟเวอร์</span><span class="l-en">⏱️ Server-Synced Clock</span></h3>
-            <p class="l-th">จับเวลาอิงนาฬิกาเซิร์ฟเวอร์โดยตรง จอใหญ่ล็อกค้างหน้ารอบชิงและนับถอยหลังตรงกับเครื่องเจ้าหน้าที่</p>
-            <p class="l-en">Uses server clock via RPC so projector and staff tablet countdowns stay strictly in sync.</p>
-          </div>
-          <div class="card">
-            <h3><span class="l-th">🔀 สลับดูได้สำหรับผู้ชม</span><span class="l-en">🔀 Spectator Toggle</span></h3>
-            <p class="l-th">ระหว่างรอบชิง ผู้ชมและโค้ชยังกดสลับปุ่ม <b>รอบชิง | รอบคัดเลือก</b> เพื่อเช็กอันดับรอบคัดเลือกได้เสมอ</p>
-            <p class="l-en">Spectators can switch between <b>Final</b> and <b>Qualification</b> views anytime without disrupting the board.</p>
+          <div class="card ok">
+            <h3><span class="l-th">↩️ กรอกผิด / เผลอลบ / เน็ตหลุด ทำไงดี?</span><span class="l-en">↩️ Mistakes, Undo &amp; Wi-Fi Drops</span></h3>
+            <ul class="l-th">
+              <li><b>กรอกคะแนนผิด:</b> กดปุ่ม <span class="btn-chip">ประวัติการแก้ไข</span> ด้านบน → ดูรายการล่าสุดแล้วกด <span class="btn-chip">ย้อนกลับ</span> เพื่อคืนค่าเดิมได้ทันที</li>
+              <li><b>เผลอลบนักกีฬา:</b> เปิด <span class="btn-chip">ประวัติการแก้ไข</span> → กด <span class="btn-chip">กู้คืน</span> ที่แถวสีแดง รายชื่อและคะแนนทั้งหมด (รวมรอบชิง) จะกลับมาครบ</li>
+              <li><b>เน็ตสนามหลุดชั่วคราว:</b> ไม่ต้องตกใจ คะแนนที่กรอกจะถูกเก็บค้างไว้ในเครื่องและส่งขึ้นให้อัตโนมัติทันทีที่เน็ตกลับมา (หรือกดปุ่ม <span class="btn-chip">ลองบันทึกใหม่</span>)</li>
+            </ul>
+            <ul class="l-en">
+              <li><b>Entered wrong score:</b> Click <span class="btn-chip">History</span> at the top and click <span class="btn-chip">Undo</span> on that edit.</li>
+              <li><b>Accidentally deleted an athlete:</b> Open <span class="btn-chip">History</span> and click <span class="btn-chip">Restore</span> — name, qualification &amp; final shots come back.</li>
+              <li><b>Range Wi-Fi drops:</b> Edits stay safely queued on your device and auto-resend once online (or click <span class="btn-chip">Retry save</span>).</li>
+            </ul>
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — กรณีพิเศษ</span><span class="l-en">Staff Guide — Special Cases</span></div>
     </section>
 
-    <!-- SLIDE 7: PROJECTOR, CEREMONY & EXPORTS -->
-    <section class="slide" data-title="Display & Exports">
+    <!-- SLIDE 7: STAFF STEP 3 - FINALS -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">06 · VENUE &amp; CEREMONY</div>
-          <h2 class="s-title"><span class="l-th">จอใหญ่ พิธีมอบรางวัล และ<span>เอกสารจบในที่เดียว</span></span><span class="l-en">Projector Display, <span>Podium &amp; Exports</span></span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 2 · สำหรับเจ้าหน้าที่ (รอบชิงชนะเลิศ)</span><span class="l-en">PART 2 · FOR STAFF (FINALS)</span></div>
+          <h2 class="s-title"><span class="l-th">ขั้นที่ 3: วิธีจัด<span>รอบชิงชนะเลิศ</span> &amp; จับเวลา</span><span class="l-en">Step 3: Running the <span>Final &amp; Timer</span></span></h2>
         </div>
         <span class="s-num">07 / 10</span>
       </div>
       <div class="s-body">
-        <div class="grid-2">
-          <div class="card accent">
-            <h3><span class="l-th">📺 จอโปรเจกเตอร์อัจฉริยะ</span><span class="l-en">📺 Smart Projector Display</span></h3>
-            <ul class="l-th">
-              <li><b>แบ่งหน้าอัตโนมัติ (Auto-Pagination):</b> แม้นักกีฬา 50+ คน ก็วนให้เห็นครบทุกคน ไม่ตกขอบจอ</li>
-              <li><b>ข้ามแท็บที่ว่างเอง:</b> ไม่เสียเวลาค้างหน้าว่าง และขึ้นป้าย <code>● กำลังยิง: ผลัด N</code></li>
-              <li><b>QR บนหัวจอ:</b> ผู้ชมยกมือถือสแกนจากจอใหญ่ดูผลต่อบนเครื่องตัวเองได้ทันที</li>
-            </ul>
-            <ul class="l-en">
-              <li><b>Auto-pagination:</b> Smoothly cycles through tall rosters so every athlete appears on screen.</li>
-              <li><b>Skips empty tabs:</b> Highlights the active relay with a live banner.</li>
-              <li><b>On-screen QR code:</b> Spectators can scan directly from the projector to follow on mobile.</li>
-            </ul>
+        <div class="steps c4">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3><span class="l-th">เปิดแผงรอบชิง</span><span class="l-en">Open Final Panel</span></h3>
+            <p class="l-th">กด <span class="btn-chip">🎯 รอบชิง</span> แล้วเลือกหมวด <b>หญิง / ชาย / ทั่วไป</b> (ใช้ได้กับ 10m Air Pistol และ Air Rifle)</p>
+            <p class="l-en">Click <span class="btn-chip">🎯 Final</span> and choose <b>Women / Men / Open</b> (10m Air Pistol &amp; Rifle).</p>
           </div>
-          <div class="card gold">
-            <h3><span class="l-th">🏆 พิธีมอบรางวัลและงานเอกสาร</span><span class="l-en">🏆 Ceremony &amp; Official Paperwork</span></h3>
-            <ul class="l-th">
-              <li><b>โหมดโพเดียมบนจอใหญ่:</b> ติ๊กเดียวเปลี่ยนจอโปรเจกเตอร์เป็นแท่น 3 อันดับแรก (2–1–3)</li>
-              <li><b>เกียรติบัตรพร้อมพิมพ์:</b> 1 หน้า A4 แนวนอนต่อผู้ได้เหรียญ ใส่วันที่และผู้ลงนามได้บนหน้าจอ</li>
-              <li><b>ใบสรุปผล A4 &amp; Excel (.xlsx):</b> ส่งออกไฟล์ <code>.xlsx</code> จริง (ตัวเลขเรียง/รวมได้) หรือคัดลอกวาง Google Sheets</li>
-            </ul>
-            <ul class="l-en">
-              <li><b>One-click Award Podium:</b> Flips the projector to a 2–1–3 winners podium per category.</li>
-              <li><b>Instant Medal Certificates:</b> 1 A4 landscape page per medalist with customizable date &amp; signer.</li>
-              <li><b>Official Sheets &amp; Native <code>.xlsx</code>:</b> Print-ready A4 sheets, real Excel workbooks, or 1-click TSV copy.</li>
-            </ul>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3><span class="l-th">เริ่มรายชื่อผู้เข้าชิง</span><span class="l-en">Start Finalists</span></h3>
+            <p class="l-th">กด <b>เริ่มจากรอบคัดเลือก (Top 8)</b> หรือ <b>เลือกเอง 2–8 คน</b> (ติ๊กสุ่มตำแหน่งเริ่มยิงแบบ ISSF ได้)</p>
+            <p class="l-en">Click <b>Start from qualification (Top 8)</b> or <b>pick 2–8 manually</b> (optional random draw).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3><span class="l-th">แสดงผล &amp; จับเวลา</span><span class="l-en">Display &amp; Timer</span></h3>
+            <p class="l-th">ติ๊ก <b>แสดงรอบชิงบนจอใหญ่</b> แล้วกด <span class="btn-chip red">⏱ เริ่มจับเวลา</span> จอโปรเจกเตอร์จะนับถอยหลังให้ทันที (250 วิ / 50 วิ)</p>
+            <p class="l-en">Tick <b>Show final on projector</b> and click <span class="btn-chip red">⏱ Start timer</span> for live countdown (250s / 50s).</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3><span class="l-th">กรอกคะแนนทีละนัด</span><span class="l-en">Enter Shot by Shot</span></h3>
+            <p class="l-th">พิมพ์คะแนนแล้วกด <code>Enter</code> เคอร์เซอร์จะลงคนถัดไปในนัดเดียวกัน ระบบคัดออกและเปิดช่อง <b>ยิงตัดสิน</b> ให้อัตโนมัติ!</p>
+            <p class="l-en">Type each shot and press <code>Enter</code> to move down the column. Eliminations &amp; <b>Shoot-offs</b> appear automatically!</p>
           </div>
         </div>
+        <div class="mock-bar">
+          <span class="muted" style="font-size:clamp(11px,1.05vw,15px)"><span class="l-th">🏅 เมื่อรอบชิงจบนัดที่ 24 เหรียญประเภทบุคคลบน <b>โพเดียม</b> และ <b>เกียรติบัตร</b> จะเปลี่ยนมาใช้ผลรอบชิงให้เองอัตโนมัติ (ทีมยังคงใช้ผลรอบคัดเลือก)</span><span class="l-en">🏅 Once shot 24 finishes, individual medals on the <b>Podium</b> and <b>Certificates</b> automatically update to the Final results (team medals stay on qualification).</span></span>
+        </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 3</span><span class="l-en">Staff Guide — Step 3</span></div>
     </section>
 
-    <!-- SLIDE 8: ARCHITECTURE & SECURITY -->
-    <section class="slide" data-title="Architecture & Security">
+    <!-- SLIDE 8: STAFF STEP 4 - CEREMONY, LOCK & EXPORTS -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">07 · ARCHITECTURE &amp; SECURITY</div>
-          <h2 class="s-title"><span class="l-th">เรียบง่าย ดูแลง่าย และ<span>ปลอดภัยระดับฐานข้อมูล</span></span><span class="l-en">Simple Architecture, <span>Database-Level Security</span></span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 2 · สำหรับเจ้าหน้าที่ (หลังจบการแข่งขัน)</span><span class="l-en">PART 2 · FOR STAFF (AFTER THE MATCH)</span></div>
+          <h2 class="s-title"><span class="l-th">ขั้นที่ 4: <span>มอบรางวัล ล็อกผล พิมพ์ และเก็บไฟล์</span></span><span class="l-en">Step 4: <span>Podium, Lock, Print &amp; Backup</span></span></h2>
         </div>
         <span class="s-num">08 / 10</span>
       </div>
       <div class="s-body">
-        <div class="arch">
-          <div class="arch-box">
-            <b>GitHub Pages</b>
-            <p class="l-th">เว็บ Static 100% (HTML/CSS/JS)<br>ไม่ต้อง Build · Vendored JS<br>เปิดได้แม้เน็ตสนามบล็อก CDN</p>
-            <p class="l-en">100% Static HTML/CSS/JS<br>No build step · Vendored libs<br>Works even if CDNs are blocked</p>
+        <div class="grid-2">
+          <div class="card gold">
+            <h3><span class="l-th">🏆 พิธีมอบรางวัล &amp; ล็อกผลทางการ</span><span class="l-en">🏆 Award Ceremony &amp; Locking Results</span></h3>
+            <ul class="l-th">
+              <li><b>เปิดโพเดียมบนจอใหญ่:</b> ติ๊กช่อง <b>แสดงโพเดียมบนจอใหญ่</b> ด้านบน → จอโปรเจกเตอร์จะโชว์ 3 อันดับแรกของแต่ละประเภทสลับกันไปเรื่อย ๆ (เอาติ๊กออกเพื่อกลับเป็นตาราง)</li>
+              <li><b>ล็อกผลทางการ:</b> เมื่อตรวจผลครบแล้ว กดปุ่ม <span class="btn-chip">🔓 ล็อกผล</span> เพื่อป้องกันคนเผลอกดแก้คะแนนหรือกดลบแมตช์ (หากต้องแก้ทีหลัง กด <span class="btn-chip">🔒 ปลดล็อก</span> ได้ทุกเมื่อ)</li>
+            </ul>
+            <ul class="l-en">
+              <li><b>Projector Podium:</b> Tick <b>Podium on projector</b> to display the top 3 winners of each category on the big screen (untick to return to the table).</li>
+              <li><b>Lock Official Results:</b> Click <span class="btn-chip">🔓 Lock</span> to protect scores and prevent accidental edits or deletion (you can click <span class="btn-chip">🔒 Unlock</span> anytime).</li>
+            </ul>
           </div>
-          <div class="arch-arr">⇄</div>
-          <div class="arch-box" style="border-color:var(--red)">
-            <b>Supabase</b>
-            <p class="l-th">PostgreSQL + Realtime + Auth<br>11 SQL Migrations<br>Row-Level Security (RLS)</p>
-            <p class="l-en">PostgreSQL + Realtime + Auth<br>11 SQL Migrations<br>Row-Level Security (RLS)</p>
-          </div>
-          <div class="arch-arr">⇄</div>
-          <div class="arch-box">
-            <b>GitHub Actions</b>
-            <p class="l-th">รันชุดเทสอัตโนมัติทุก Push/PR<br>Keepalive ทุกวันกัน DB หลับ</p>
-            <p class="l-en">Automated CI tests on every push<br>Daily keepalive prevents DB pause</p>
-          </div>
-        </div>
-        <div class="grid-3">
           <div class="card ok">
-            <h3><span class="l-th">🔐 คุมสิทธิ์ด้วย RLS</span><span class="l-en">🔐 Strict RLS Policies</span></h3>
-            <p class="l-th">ผู้ชมทั่วไปอ่านผลได้อย่างเดียว เขียนข้อมูลได้เฉพาะอีเมลที่อนุมัติในตาราง <code>public.staff</code> และปิดการสมัครสมาชิกสาธารณะ</p>
-            <p class="l-en">Public visitors are strictly read-only; writes require an approved <code>public.staff</code> user with public sign-ups disabled.</p>
-          </div>
-          <div class="card">
-            <h3><span class="l-th">🔑 ไม่มีคีย์ลับหลุด</span><span class="l-en">🔑 Zero Exposed Secrets</span></h3>
-            <p class="l-th">ฝั่งเบราว์เซอร์ใช้เฉพาะ Publishable Key ไม่มีไฟล์ <code>.env</code> หรือ <code>service_role</code> ในโค้ดหรือประวัติ Git</p>
-            <p class="l-en">Frontend uses only Supabase's public publishable key — zero secret keys or <code>.env</code> files in repo or history.</p>
-          </div>
-          <div class="card">
-            <h3><span class="l-th">🔒 ล็อกผลระดับ DB</span><span class="l-en">🔒 DB-Enforced Lock</span></h3>
-            <p class="l-th">เมื่อกดล็อกการแข่งขัน ทั้ง RLS และ Trigger ใน Postgres จะปฏิเสธการแก้/ลบทั้งหมดทันที</p>
-            <p class="l-en">Locking a competition enforces immutability inside PostgreSQL RLS &amp; triggers, not just UI buttons.</p>
+            <h3><span class="l-th">🖨️ พิมพ์เอกสาร &amp; สำรองข้อมูล</span><span class="l-en">🖨️ Print Paperwork &amp; Save Backup</span></h3>
+            <ul class="l-th">
+              <li><span class="btn-chip">🖨 พิมพ์ผล</span> — เปิดใบสรุปผล A4 แนวนอน ขาว-ดำ พร้อมช่องเซ็นชื่อกรรมการ</li>
+              <li><span class="btn-chip">🏅 เกียรติบัตร</span> — ใส่วันที่ ชื่อผู้ลงนาม และตำแหน่งบนหน้าจอ แล้วกดพิมพ์ (1 หน้า A4 แนวนอนต่อผู้ได้เหรียญ)</li>
+              <li><span class="btn-chip">⬇ ดาวน์โหลด Excel (.xlsx)</span> — โหลดไฟล์ Excel แยกแผ่นครบ (แนะนำให้กดเก็บไว้หลังจบทุกแมตช์)</li>
+              <li><span class="btn-chip">คัดลอกผล (วางใน Sheets)</span> — กดแล้ว <code>Ctrl+V</code> วางใน Google Sheets ได้เลย</li>
+            </ul>
+            <ul class="l-en">
+              <li><span class="btn-chip">🖨 Print results</span> — Official B&amp;W A4 landscape sheet with judge signature lines.</li>
+              <li><span class="btn-chip">🏅 Certificates</span> — Enter date, signer name &amp; title on screen, then print (1 A4 page per medalist).</li>
+              <li><span class="btn-chip">⬇ Download Excel (.xlsx)</span> — Real Excel workbook backup (recommended after every match).</li>
+              <li><span class="btn-chip">Copy results (for Sheets)</span> — Click and press <code>Ctrl+V</code> directly into Google Sheets.</li>
+            </ul>
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 4</span><span class="l-en">Staff Guide — Step 4</span></div>
     </section>
 
-    <!-- SLIDE 9: QUALITY & TESTING -->
-    <section class="slide" data-title="Quality & Testing">
+    <!-- SLIDE 9: PROJECTOR & TROUBLESHOOTING -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">08 · VERIFICATION</div>
-          <h2 class="s-title"><span class="l-th">ผ่านการทดสอบ<span>ครบทั้ง Logic ความปลอดภัย และหน้างานจริง</span></span><span class="l-en">Verified Across <span>Logic, Security &amp; Live E2E</span></span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 3 · จอโปรเจกเตอร์ &amp; แก้ปัญหาหน้างาน</span><span class="l-en">PART 3 · PROJECTOR &amp; TROUBLESHOOTING</span></div>
+          <h2 class="s-title"><span class="l-th">วิธีคุม<span>จอโปรเจกเตอร์</span> &amp; แก้ปัญหาที่เจอบ่อย</span><span class="l-en"><span>Projector Controls</span> &amp; Quick Fixes</span></h2>
         </div>
         <span class="s-num">09 / 10</span>
       </div>
       <div class="s-body">
-        <div class="grid-4">
-          <div class="metric"><b>9,690</b><div class="m-lbl"><span class="l-th">เคสเทียบสูตรคะแนน</span><span class="l-en">Scoring parity checks</span></div><div class="m-sub">scoring.test.js</div></div>
-          <div class="metric"><b>11</b><div class="m-lbl"><span class="l-th">ชุดทดสอบอัตโนมัติ</span><span class="l-en">Automated test suites</span></div><div class="m-sub">GitHub Actions CI</div></div>
-          <div class="metric"><b>24/24</b><div class="m-lbl"><span class="l-th">เทสความปลอดภัย API จริง</span><span class="l-en">Live API security checks</span></div><div class="m-sub">anon-security.test.js</div></div>
-          <div class="metric"><b>9/9</b><div class="m-lbl"><span class="l-th">เทส E2E บนเว็บจริง</span><span class="l-en">Live E2E browser steps</span></div><div class="m-sub">0 console / network errors</div></div>
-        </div>
-        <div class="card">
-          <h3><span class="l-th">✅ สิ่งที่ทดสอบครอบคลุมแล้ว</span><span class="l-en">✅ What Is Continuously Verified</span></h3>
-          <div class="grid-2">
+        <div class="grid-2">
+          <div class="card gold">
+            <h3><span class="l-th">🖥️ วิธีเปิดและคุมจอโปรเจกเตอร์</span><span class="l-en">🖥️ Projector Screen Controls</span></h3>
             <ul class="l-th">
-              <li>คำนวณคะแนน, Tie-break, DNS/DNF/DSQ, Penalty, ทีมครบจำนวน และหมวด Open</li>
-              <li>รอบชิง (คัดออก, ยิงตัดสิน, นาฬิกาเวลาเซิร์ฟเวอร์) + กู้คืนนักกีฬารอบชิง</li>
-              <li>ความปลอดภัย XSS (66 เคสข้อความอันตราย) + ป้องกัน Formula Injection ใน Excel/CSV</li>
-            </ul>
-            <ul class="l-th">
-              <li>จำลองเจ้าหน้าที่ 2 คนแก้พร้อมกันไม่ทับกัน + คิว Offline ใน <code>localStorage</code></li>
-              <li>ความถูกต้องของไฟล์ <code>.xlsx</code> (ZIP + CRC32 + XML ตัวเลขจริง)</li>
-              <li>ยิงทดสอบ API จริงยืนยันว่าบุคคลทั่วไปแก้ข้อมูลหรือเรียก RPC ของ Staff ไม่ได้</li>
+              <li>เปิด <code>shooting.lnynano.com/board.html</code> แล้วกด <code>F11</code> เพื่อแสดงเต็มจอ</li>
+              <li>ระบบ <b>แบ่งหน้าอัตโนมัติ</b> เมื่อนักกีฬาเยอะ และสลับหน้า/แท็บให้เองทุก 15 วินาที (ข้ามแท็บว่างให้เอง)</li>
+              <li>กด <code>Space</code> — หยุดค้างที่หน้านี้ชั่วคราว / กดซ้ำเพื่อเล่นต่อ</li>
+              <li>กด <code>→</code> หรือ <code>←</code> — เลื่อนไปหน้า/แท็บถัดไป หรือย้อนกลับทันที</li>
+              <li>อยากปรับความเร็วหรือจำนวนแถว? เติมต่อท้ายลิงก์ได้ เช่น <code>?every=20&amp;rows=10</code></li>
             </ul>
             <ul class="l-en">
-              <li>Qualification scoring, tie-breaks, DNS/DNF/DSQ, penalties, full-team rules &amp; Open category.</li>
-              <li>Finals eliminations, shoot-offs, server-clock timer, and deleted finalist restoration.</li>
-              <li>XSS escaping (66 hostile payloads) &amp; spreadsheet formula-injection neutralization.</li>
+              <li>Open <code>shooting.lnynano.com/board.html</code> and press <code>F11</code> for fullscreen.</li>
+              <li><b>Auto-paginates</b> tall rosters and cycles every 15s (empty tabs skipped automatically).</li>
+              <li>Press <code>Space</code> to pause or resume cycling.</li>
+              <li>Press <code>→</code> / <code>←</code> to jump to the next or previous page/tab immediately.</li>
+              <li>Optional URL tweaks: add <code>?every=20&amp;rows=10</code> to change timing or rows per page.</li>
             </ul>
-            <ul class="l-en">
-              <li>Concurrent two-scorer patch model &amp; offline <code>localStorage</code> queue round-trips.</li>
-              <li>Valid <code>.xlsx</code> container integrity (ZIP headers, CRC32 checksums, typed numbers).</li>
-              <li>Live API security audit confirming anonymous users have read-only access only.</li>
-            </ul>
+          </div>
+          <div class="card accent">
+            <h3><span class="l-th">🩺 ปัญหาที่เจอบ่อย &amp; วิธีแก้ทันที</span><span class="l-en">🩺 Common Issues &amp; Instant Fixes</span></h3>
+            <div class="qa">
+              <div class="qa-row"><span class="l-th"><b>หน้าแรกว่าง / ไม่ขึ้นแมตช์:</b> เข้าหน้า Staff แล้วกด <span class="btn-chip red">ตั้งเป็นรายการที่แสดง</span></span><span class="l-en"><b>Blank public board:</b> Open Staff and click <span class="btn-chip red">Set as displayed</span>.</span></div>
+              <div class="qa-row"><span class="l-th"><b>กดแก้คะแนนหรือลบไม่ได้:</b> แมตช์ถูกล็อกอยู่ — กด <span class="btn-chip">🔒 ปลดล็อก</span> ด้านบนก่อน</span><span class="l-en"><b>Can't edit or delete:</b> Match is locked — click <span class="btn-chip">🔒 Unlock</span> at the top.</span></div>
+              <div class="qa-row"><span class="l-th"><b>ทีมขึ้น “ไม่ครบทีม”:</b> สมาชิกยิงยังไม่ครบตามจำนวนนับทีม (หรือติ๊ก <b>อนุญาตทีมไม่ครบ</b>)</span><span class="l-en"><b>Team says “Incomplete”:</b> Fewer scored members than team size (or tick <b>Allow partial teams</b>).</span></div>
+              <div class="qa-row"><span class="l-th"><b>หน้าเว็บขึ้น OFFLINE:</b> เช็กเน็ต Wi-Fi/4G หน้าเว็บจะต่อใหม่เองและส่งคะแนนที่ค้างให้อัตโนมัติ</span><span class="l-en"><b>Shows OFFLINE:</b> Check Wi-Fi/4G — the page reconnects and resends queued edits automatically.</span></div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span>shooting.lnynano.com</span></div>
+      <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">จอใหญ่ &amp; แก้ปัญหาหน้างาน</span><span class="l-en">Projector &amp; Quick Help</span></div>
     </section>
 
-    <!-- SLIDE 10: LIVE DEMO & CLOSING -->
-    <section class="slide" data-title="Live Demo & Q&A">
+    <!-- SLIDE 10: QUICK LINKS + LIVE QR -->
+    <section class="slide">
       <div class="s-head">
         <div>
-          <div class="kicker">09 · READY FOR COMPETITION DAY</div>
-          <h2 class="s-title"><span class="l-th">ลองเปิดดู<span>ผลสดได้ทันที</span>ตอนนี้!</span><span class="l-en">Try the <span>Live Scoreboard</span> Right Now</span></h2>
+          <div class="kicker"><span class="l-th">ส่วนที่ 3 · รวมลิงก์ใช้งานจริง</span><span class="l-en">PART 3 · QUICK LINKS</span></div>
+          <h2 class="s-title"><span class="l-th">รวมลิงก์สำคัญ &amp; <span>สแกน QR เปิดใช้งาน</span></span><span class="l-en">Quick Links &amp; <span>Scan to Open</span></span></h2>
         </div>
         <span class="s-num">10 / 10</span>
       </div>
       <div class="s-body">
         <div class="closing">
-          <div style="display:flex;flex-direction:column;gap:14px">
-            <h3 style="margin:0;font-family:var(--display);font-size:clamp(22px,2.6vw,38px);line-height:1.1">
-              <span class="l-th">พร้อมใช้งานจริงสำหรับชมรมยิงปืน มหาวิทยาลัยธรรมศาสตร์</span>
-              <span class="l-en">Production-Ready for Thammasat Shooting Club</span>
-            </h3>
-            <p class="muted" style="margin:0;font-size:clamp(13px,1.3vw,19px);line-height:1.55">
-              <span class="l-th">สแกน QR Code ด้านขวาด้วยมือถือเพื่อเปิดดูตารางคะแนนสดได้เลย หรือเปิดหน้าคู่มือสำหรับแจกเจ้าหน้าที่และนักกีฬา</span>
-              <span class="l-en">Scan the QR code on the right to open the live scoreboard on your phone, or visit the quick-start guide for staff and athletes.</span>
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
-              <a class="pill red" href="index.html" target="_blank" rel="noopener">🎯 shooting.lnynano.com</a>
-              <a class="pill" href="board.html" target="_blank" rel="noopener">🖥️ /board.html</a>
-              <a class="pill" href="staff.html" target="_blank" rel="noopener">🛠️ /staff.html</a>
-              <a class="pill gold" href="guide.html" target="_blank" rel="noopener">📖 /guide.html</a>
-            </div>
-            <p style="margin:8px 0 0;font-family:var(--display);font-size:clamp(18px,2vw,28px);color:var(--gold);font-weight:700">
-              <span class="l-th">ขอบคุณครับ · ถาม-ตอบ (Q&amp;A)</span>
-              <span class="l-en">Thank You · Questions &amp; Live Demo</span>
-            </p>
+          <div class="link-list">
+            <a class="link-card" href="index.html" target="_blank" rel="noopener">
+              <b>🎯 <span class="l-th">หน้าดูผลสด (ทุกคน)</span><span class="l-en">Live Scoreboard</span></b>
+              <code>shooting.lnynano.com</code>
+              <span class="l-th">ดูตารางคะแนนสด ค้นหา และดูรายนัด</span>
+              <span class="l-en">Live scores, search &amp; shot details</span>
+            </a>
+            <a class="link-card" href="staff.html" target="_blank" rel="noopener">
+              <b>📝 <span class="l-th">หน้าเจ้าหน้าที่ (ล็อกอิน)</span><span class="l-en">Staff Console</span></b>
+              <code>/staff.html</code>
+              <span class="l-th">สร้างแมตช์ กรอกคะแนน รอบชิง พิมพ์ผล</span>
+              <span class="l-en">Manage matches, scoring &amp; finals</span>
+            </a>
+            <a class="link-card" href="board.html" target="_blank" rel="noopener">
+              <b>🖥️ <span class="l-th">จอโปรเจกเตอร์ในสนาม</span><span class="l-en">Projector Board</span></b>
+              <code>/board.html</code>
+              <span class="l-th">ตัวใหญ่ แบ่งหน้าอัตโนมัติ โพเดียม &amp; นาฬิกา</span>
+              <span class="l-en">Big screen auto-cycle, podium &amp; timer</span>
+            </a>
+            <a class="link-card" href="guide.html" target="_blank" rel="noopener">
+              <b>📖 <span class="l-th">คู่มือฉบับย่อ (พิมพ์ 1 หน้า)</span><span class="l-en">1-Page Printable Guide</span></b>
+              <code>/guide.html</code>
+              <span class="l-th">เปิดอ่านหรือกดพิมพ์ A4 แจกในสนาม</span>
+              <span class="l-en">Read online or print 1-page A4 handout</span>
+            </a>
           </div>
           <div class="qr-card">
             <div class="qr-svg" id="slideQr"></div>
             <div class="qr-url">shooting.lnynano.com</div>
-            <div class="qr-cap"><span class="l-th">สแกนเพื่อเปิดดูผลสดบนมือถือ</span><span class="l-en">Scan to open live scoreboard</span></div>
+            <div class="qr-cap"><span class="l-th">สแกนเพื่อเปิดดูผลคะแนนสด</span><span class="l-en">Scan to open live scores</span></div>
           </div>
         </div>
       </div>
@@ -683,7 +653,10 @@ body.grid-mode .card h3{font-size:11px}
     if (window.I18n && I18n.set) I18n.set(nextLang);
     else document.documentElement.lang = nextLang;
   };
-  // clicking a slide in grid mode jumps straight to it
+  document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    show(+b.dataset.jump);
+  }));
   slides.forEach((s, k) => s.addEventListener("click", () => {
     if (document.body.classList.contains("grid-mode")) { document.body.classList.remove("grid-mode"); show(k); }
   }));
@@ -698,7 +671,6 @@ body.grid-mode .card h3{font-size:11px}
     else if (e.key === "Escape") document.body.classList.remove("grid-mode");
   });
 
-  // swipe on mobile/tablet
   let tx = 0;
   document.getElementById("deck").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
   document.getElementById("deck").addEventListener("touchend", (e) => {
@@ -706,7 +678,6 @@ body.grid-mode .card h3{font-size:11px}
     if (Math.abs(dx) > 45) dx < 0 ? next() : prev();
   }, { passive: true });
 
-  // live QR on Slide 10 pointing to shooting.lnynano.com
   try {
     document.getElementById("slideQr").innerHTML = QR.svg("https://shooting.lnynano.com/");
   } catch (e) {}
