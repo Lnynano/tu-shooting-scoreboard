@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TU Shooting Scoreboard — Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap"></noscript>
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="img/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#c8102e">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<style>
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.guide-card{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:18px 20px}
+.guide-card h2{margin:0 0 4px;font-size:1.35rem}
+.guide-card .sub-h{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.guide-list{margin:0;padding-left:1.35em;display:flex;flex-direction:column;gap:8px;line-height:1.55;font-size:.95rem}
+.guide-list li b{color:var(--ink)}
+.guide-list code{font-family:var(--mono);font-size:.86em;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+.guide-tip{margin-top:14px;padding:10px 12px;border-radius:6px;background:var(--bg);border-left:4px solid var(--accent);font-size:.88rem;line-height:1.5}
+.guide-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.print-hdr{display:none;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px}
+.print-hdr img{width:54px;height:54px}
+.print-hdr h1{margin:0;font-size:20pt;color:#000}
+.print-hdr p{margin:2px 0 0;font-size:10pt;color:#444}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  html,body{background:#fff!important;color:#000!important;padding:0!important}
+  header,.noprint{display:none!important}
+  .print-hdr{display:flex}
+  .wrap{max-width:none;gap:12px}
+  .guide-grid{grid-template-columns:1fr;gap:12px}
+  .guide-card{background:#fff!important;border:1px solid #999!important;border-top:3px solid #000!important;padding:12px 14px;break-inside:avoid}
+  .guide-card h2,.guide-list li b{color:#000!important}
+  .guide-card .sub-h{color:#444!important}
+  .guide-list{font-size:9.8pt;gap:5px;line-height:1.45}
+  .guide-list code{background:#f2f2f2!important;border-color:#bbb!important;color:#000!important}
+  .guide-tip{background:#f7f7f7!important;border-left-color:#000!important;color:#000!important;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <img class="logo" src="img/logo.png" alt="Thammasat Shooting Club" width="56" height="56">
+      <h1>TU Shooting <span>Guide</span></h1>
+      <p class="sub"><span class="l-th">คู่มือการใช้งานฉบับย่อสำหรับผู้ชม นักกีฬา และเจ้าหน้าที่</span><span class="l-en">Quick user guide for spectators, athletes and staff</span></p>
+    </div>
+    <div class="status">
+      <a class="hdr-link" href="index.html"><span class="l-th">← ผลสด</span><span class="l-en">← Live board</span></a>
+      <button type="button" class="primary" onclick="window.print()"><span class="l-th">🖨 พิมพ์ / PDF</span><span class="l-en">🖨 Print / PDF</span></button>
+    </div>
+  </header>
+
+  <div class="print-hdr">
+    <img src="img/logo-print.png" alt="" width="54" height="54">
+    <div>
+      <h1><span class="l-th">คู่มือใช้งาน TU Shooting Scoreboard</span><span class="l-en">TU Shooting Scoreboard — User Guide</span></h1>
+      <p>Thammasat Shooting Club · https://shooting.lnynano.com/</p>
+    </div>
+  </div>
+
+  <main class="guide-grid">
+    <!-- Spectators & Athletes -->
+    <section class="guide-card">
+      <h2><span class="l-th">🎯 สำหรับผู้ชมและนักกีฬา</span><span class="l-en">🎯 For Spectators &amp; Athletes</span></h2>
+      <p class="sub-h"><span class="l-th">เปิดดูผลคะแนนสดได้ที่ https://shooting.lnynano.com/ (ไม่ต้องล็อกอิน)</span><span class="l-en">Watch live scores at https://shooting.lnynano.com/ (no login needed)</span></p>
+
+      <ol class="guide-list l-th">
+        <li><b>อัปเดตสดอัตโนมัติ:</b> เมื่อเห็นจุดสีเขียว <code>LIVE</code> ตารางคะแนนจะอัปเดตให้เองตลอดเวลา ไม่ต้องกดรีเฟรช</li>
+        <li><b>เลือกประเภท:</b> กดแท็บด้านบนเพื่อสลับดู บุคคลหญิง / ทีมหญิง / บุคคลชาย / ทีมชาย / ทั่วไป</li>
+        <li><b>หาชื่อเร็ว ๆ:</b> พิมพ์ชื่อหรือชื่อมหาวิทยาลัยในช่อง <b>ค้นหา</b> หรือเลือก <b>ผลัด</b> ที่ต้องการ *(อันดับที่แสดงยังคงเป็นอันดับจริง)*</li>
+        <li><b>ดูคะแนนละเอียด:</b> <b>แตะที่ชื่อนักกีฬา</b> เพื่อเปิดดูคะแนนแยกแต่ละชุด (S1–S6) และคะแนนทีละนัด</li>
+        <li><b>เส้นตัดรอบชิง:</b> ในรายการที่มีรอบชิง 8 อันดับแรกจะมีป้าย <code>Q</code> และเส้นประสีแดงคั่นไว้</li>
+        <li><b>สลับดูรอบชิง / คัดเลือก:</b> เมื่อเข้าสู่รอบชิง กดปุ่ม <b>รอบชิง | รอบคัดเลือก</b> มุมขวาของหัวตารางเพื่อสลับดูผลได้ตลอดเวลา</li>
+        <li><b>ดูผลแข่งครั้งก่อน:</b> กดปุ่ม <b>ผลย้อนหลัง</b> ที่มุมขวาบน</li>
+        <li><b>สลับภาษาและสีจอ:</b> กดปุ่ม <b>TH / EN</b> หรือปุ่มโหมดสว่าง/มืดที่มุมขวาบนได้ตามถนัด</li>
+      </ol>
+
+      <ol class="guide-list l-en">
+        <li><b>Automatic live updates:</b> A green <code>LIVE</code> dot means scores update automatically — no need to refresh.</li>
+        <li><b>Switch categories:</b> Use the top tabs for Women, Women Team, Men, Men Team, and Open.</li>
+        <li><b>Find yourself fast:</b> Type a name or university in <b>Search</b>, or filter by <b>Relay</b> (your real rank is always preserved).</li>
+        <li><b>See detailed scores:</b> <b>Tap any athlete's name</b> to open series totals (S1–S6) and shot-by-shot scores.</li>
+        <li><b>Finals cutline:</b> Events with a final mark the top 8 qualifiers with a <code>Q</code> badge and a dashed cutline.</li>
+        <li><b>Final vs. Qualification view:</b> During a final, use the <b>Final | Qualification</b> toggle in the table header to check qualification ranks anytime.</li>
+        <li><b>Past competitions:</b> Tap <b>Past results</b> in the top-right corner to browse previous matches.</li>
+        <li><b>Language &amp; theme:</b> Use <b>TH / EN</b> and the light/dark button in the top-right corner.</li>
+      </ol>
+
+      <div class="guide-links noprint">
+        <a class="btnlink primary" href="index.html"><span class="l-th">เปิดดูผลสด</span><span class="l-en">Open live scoreboard</span></a>
+        <a class="btnlink" href="results.html"><span class="l-th">ผลย้อนหลัง</span><span class="l-en">Past results</span></a>
+      </div>
+    </section>
+
+    <!-- Staff Quick Guide -->
+    <section class="guide-card">
+      <h2><span class="l-th">📝 สำหรับเจ้าหน้าที่กรอกคะแนน</span><span class="l-en">📝 Quick Guide for Scoring Staff</span></h2>
+      <p class="sub-h"><span class="l-th">เข้าหน้าเจ้าหน้าที่ที่ https://shooting.lnynano.com/staff.html</span><span class="l-en">Sign in at https://shooting.lnynano.com/staff.html</span></p>
+
+      <ol class="guide-list l-th">
+        <li><b>เลือกรายการแข่ง:</b> ล็อกอินแล้วตรวจสอบว่าเลือก <b>ชื่อการแข่งขัน</b> ที่ถูกต้องที่แถบด้านบน</li>
+        <li><b>หานักกีฬา:</b> ใช้ช่อง <b>ค้นหา</b> หรือเลือก <b>ผลัด</b> แล้วคลิกที่ชื่อนักกีฬาเพื่อเปิดใบคะแนนด้านขวา</li>
+        <li><b>กรอกคะแนน (เลือกได้ 2 โหมด):</b>
+          <br>• <b>รวมชุด:</b> พิมพ์เช่น <code>89-1x</code> หรือ <code>89</code> (ปืนสั้น) / <code>102.4</code> (ปืนยาว) แล้วกด <code>Enter</code>
+          <br>• <b>ทีละนัด:</b> พิมพ์ <code>0–10</code> หรือ <code>X</code> (ปืนสั้น) / <code>0.0–10.9</code> (ปืนยาว) — บนมือถือ/แท็บเล็ตมีแป้นกดตัวเลขขึ้นให้อัตโนมัติ</li>
+        <li><b>บันทึกอัตโนมัติ:</b> รอขึ้น <code>✓ บันทึกแล้ว</code> ที่มุมขวา ช่วยกันกรอกหลายคนพร้อมกันได้ไม่ทับกัน ถ้าเน็ตหลุดระบบเก็บคิวไว้และส่งซ้ำให้เองเมื่อเน็ตมา</li>
+        <li><b>กรณีพิเศษ:</b> ตั้งสถานะ <code>DNS</code> (ไม่มา) / <code>DNF</code> (ยิงไม่จบ) / <code>DSQ</code> (ตัดสิทธิ์) หรือใส่ <b>หักคะแนนโทษ</b> ได้ในใบคะแนน</li>
+        <li><b>แก้ผิด / เผลอลบ:</b> กด <b>ประวัติการแก้ไข</b> → กด <b>ย้อนกลับ</b> หรือ <b>กู้คืน</b> ได้ทันที</li>
+        <li><b>รอบชิง &amp; จับเวลา:</b> กด <b>🎯 รอบชิง</b> → กด <code>Enter</code> เพื่อเลื่อนลงคนถัดไปในนัดเดียวกัน และกด <b>⏱ เริ่มจับเวลา</b> เพื่อให้จอโปรเจกเตอร์นับถอยหลัง</li>
+        <li><b>ปิดการแข่งขัน:</b> กด <b>🔓 ล็อกผล</b> กันเผลอแก้ไข แล้วกด <b>🖨 พิมพ์ผล</b>, <b>🏅 เกียรติบัตร</b> หรือ <b>⬇ ดาวน์โหลด Excel</b> เก็บสำรอง</li>
+      </ol>
+
+      <ol class="guide-list l-en">
+        <li><b>Check the competition:</b> Sign in and make sure the right <b>Competition</b> is selected at the top.</li>
+        <li><b>Find an athlete:</b> Use <b>Search</b> or the <b>Relay</b> filter, then click an athlete to open their score card.</li>
+        <li><b>Enter scores (2 modes):</b>
+          <br>• <b>Series total:</b> Type e.g. <code>89-1x</code> or <code>89</code> (pistol) / <code>102.4</code> (rifle) and press <code>Enter</code>.
+          <br>• <b>Per shot:</b> Type <code>0–10</code> or <code>X</code> (pistol) / <code>0.0–10.9</code> (rifle) — touch devices open an on-screen keypad automatically.</li>
+        <li><b>Auto-save &amp; offline safe:</b> Wait for <code>✓ Saved</code> on the right. Multiple scorers can enter at once without overwriting each other; if Wi-Fi drops, edits queue locally and auto-retry when back online.</li>
+        <li><b>Special cases:</b> Set <b>Status</b> (<code>DNS</code> / <code>DNF</code> / <code>DSQ</code>) or enter a <b>Penalty</b> deduction directly in the score card.</li>
+        <li><b>Undo / Restore:</b> Click <b>History</b> to undo a mistake or restore a deleted athlete (including finals shots).</li>
+        <li><b>Finals &amp; Timer:</b> Open <b>🎯 Final</b>, press <code>Enter</code> to move down the shot column, and click <b>⏱ Start timer</b> to show the countdown on the projector.</li>
+        <li><b>Finish up:</b> Click <b>🔓 Lock</b> to protect official results, then use <b>🖨 Print results</b>, <b>🏅 Certificates</b>, or <b>⬇ Download Excel</b>.</li>
+      </ol>
+
+      <div class="guide-tip">
+        <span class="l-th"><b>💡 จอโปรเจกเตอร์ (/board.html):</b> เปิดแล้วกด <code>F11</code> เพื่อเต็มจอ · กด <code>Space</code> เพื่อหยุด/เล่นต่อ · กด <code>←</code> / <code>→</code> เพื่อเปลี่ยนหน้าหรือแท็บ</span>
+        <span class="l-en"><b>💡 Projector board (/board.html):</b> Press <code>F11</code> for fullscreen · <code>Space</code> pauses/resumes auto-cycle · <code>←</code> / <code>→</code> moves between pages/tabs.</span>
+      </div>
+
+      <div class="guide-links noprint">
+        <a class="btnlink primary" href="staff.html"><span class="l-th">เปิดหน้า Staff</span><span class="l-en">Open Staff page</span></a>
+        <a class="btnlink" href="board.html"><span class="l-th">เปิดจอใหญ่</span><span class="l-en">Open Projector</span></a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
