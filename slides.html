@@ -670,6 +670,8 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
   }));
 
   document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === " " && e.target && e.target.tagName === "BUTTON") return;
     if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); document.body.classList.remove("grid-mode"); next(); }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); document.body.classList.remove("grid-mode"); prev(); }
     else if (e.key === "Home") { e.preventDefault(); show(0); }
