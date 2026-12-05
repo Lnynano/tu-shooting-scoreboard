@@ -27,6 +27,8 @@ jobs:
         run: node tests/import.test.js
       - name: Save engine helpers (two scorers never overwrite each other)
         run: node tests/patch.test.js
+      - name: Staff save queue, comp switch, mode reset, atomic finals and logout
+        run: node tests/staff.test.js
       - name: Realtime event handling (incl. deletes)
         run: node tests/athlete-events.test.js
       - name: Live data watcher - newest refresh wins, broken ?c= links
