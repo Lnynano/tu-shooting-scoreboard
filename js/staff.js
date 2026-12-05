@@ -14,6 +14,7 @@
   const pending = new Map(), sending = new Map(), timers = new Map(), chains = new Map();
   const qKey = (cid = UI.comp) => (cid ? QKEY + cid : "");
   const persistPending = (cid = UI.comp) => { const k = qKey(cid); if (k) Patch.saveQueue(localStorage, k, pending); };
+  const editSaved = (cid, fn) => { if (!cid) return; const q = Patch.loadQueue(localStorage, qKey(cid)); fn(q); Patch.saveQueue(localStorage, qKey(cid), q); };
   const clearTimers = () => { for (const t of timers.values()) clearTimeout(t); timers.clear(); };
   function clearSavedQueues() {
     try {
@@ -112,22 +113,21 @@
       if (gen !== appGen) return;
       const sameComp = UI.comp === cid;
       if (!res) {
-        if (/not found/i.test(errMsg)) { errMsg = L("นักกีฬานี้ถูกลบไปแล้วหรือไม่มีสิทธิ์แก้ไข", "This athlete was deleted or you have no permission"); }
-        else if (/locked/i.test(errMsg)) { errMsg = L("การแข่งขันนี้ถูกล็อกอยู่ — ปลดล็อกก่อนแก้ไข", "Competition is locked — unlock before editing"); }
-        else if (sameComp) { pending.set(id, Patch.requeue(patch, pending.get(id))); persistPending(cid); return; }
-        else if (cid) { const q = Patch.loadQueue(localStorage, qKey(cid)); q.set(id, Patch.requeue(patch, q.get(id))); Patch.saveQueue(localStorage, qKey(cid), q); return; }
+        if (/not found/i.test(errMsg)) errMsg = L("นักกีฬานี้ถูกลบไปแล้วหรือไม่มีสิทธิ์แก้ไข", "This athlete was deleted or you have no permission");
+        else if (/locked/i.test(errMsg)) errMsg = L("การแข่งขันนี้ถูกล็อกอยู่ — ปลดล็อกก่อนแก้ไข", "Competition is locked — unlock before editing");
+        else {
+          if (sameComp) { pending.set(id, Patch.requeue(patch, pending.get(id))); persistPending(cid); }
+          else editSaved(cid, (q) => q.set(id, Patch.requeue(patch, q.get(id))));
+          return;
+        }
         if (sameComp) persistPending(cid);
-        else if (cid) { const q = Patch.loadQueue(localStorage, qKey(cid)); q.delete(id); Patch.saveQueue(localStorage, qKey(cid), q); }
+        else editSaved(cid, (q) => q.delete(id));
         return;
       }
       if (sameComp) {
         persistPending(cid);
         if (res.data && athletes().has(id)) athletes().set(id, overlay(res.data));
-      } else if (cid) {
-        const q = Patch.loadQueue(localStorage, qKey(cid));
-        q.delete(id);
-        Patch.saveQueue(localStorage, qKey(cid), q);
-      }
+      } else editSaved(cid, (q) => q.delete(id));
     }).finally(() => { if (chains.get(id) === p) chains.delete(id); setSave(); });
     chains.set(id, p);
     return p;
@@ -230,6 +230,7 @@
   async function cancelFinal(cat) {
     const fins = F.finalists([...athletes().values()], cat);
     if (!fins.length) return;
+    await flushAll();
     const ids = fins.map((a) => a.id);
     const res = await run(() => sb.from("athletes").update({ final_pos: null, final_shots: [], final_so: {} }).in("id", ids).select("id"));
     if (!res) return;
@@ -391,10 +392,12 @@
   }
   async function selectComp(id) {
     const my = ++compSeq;
+    clearTimeout(nameTimer);
     if (UI.comp && UI.comp !== id) { try { await flushAll(); } catch (e) {} }
     if (my !== compSeq || !appRunning) return;
     if (W) W.stop();
     closeHistory();
+    clearTimeout(nameTimer);
     clearTimers();
     pending.clear(); sending.clear();
     UI.comp = id; UI.sel = null; saveUI();
@@ -451,11 +454,17 @@
     $("links").innerHTML = `<a href="index.html?c=${esc(c.id)}" target="_blank" rel="noopener">${L("หน้าสาธารณะ", "Public page")}</a> · <a href="board.html?c=${esc(c.id)}" target="_blank" rel="noopener">${L("จอใหญ่", "Projector")}</a>`;
   }
   async function patchComp(patch) {
-    const c = comp(); if (!c) return;
+    const c = comp(); if (!c) return false;
+    const prev = Object.fromEntries(Object.keys(patch).map((k) => [k, c[k]]));
     Object.assign(c, patch);
     const res = await run(() => sb.from("competitions").update(patch).eq("id", c.id).select("id"));
-    if (res && !res.data.length) { errMsg = L("ไม่มีสิทธิ์แก้ไขการแข่งขัน (RLS)", "No permission to edit the competition (RLS)"); setSave(); }
+    if (!res || !res.data.length) {
+      Object.assign(c, prev);
+      if (res && !res.data.length) { errMsg = L("ไม่มีสิทธิ์แก้ไขการแข่งขัน (RLS)", "No permission to edit the competition (RLS)"); setSave(); }
+      return false;
+    }
     loadComps();
+    return true;
   }
   $("compSel").addEventListener("change", () => { if ($("compSel").value) selectComp($("compSel").value); });
   $("newCompBtn").onclick = async () => {
@@ -467,9 +476,10 @@
   let nameTimer = null;
   $("compName").addEventListener("input", () => {
     clearTimeout(nameTimer);
-    const v = $("compName").value.trim();
-    nameTimer = setTimeout(() => { if (v) patchComp({ name: v }); }, 400);
-    if (comp() && v) { comp().name = v; $("subline").textContent = `${v} · ${Render.evName(evKey())}`; renderCompSel(); }
+    const c = comp(), cid = c && c.id, v = $("compName").value.trim();
+    if (!cid) return;
+    nameTimer = setTimeout(() => { if (v && comp() && comp().id === cid) patchComp({ name: v }); }, 400);
+    if (v) { c.name = v; $("subline").textContent = `${v} · ${Render.evName(evKey())}`; renderCompSel(); }
   });
 
   function drawNowSel(c) {
@@ -501,7 +511,7 @@
       const res = await run(() => sb.from("competitions").delete().eq("id", c.id).select("id"));
       if (res && !res.data.length) { errMsg = L("ลบไม่สำเร็จ (ไม่พบแถวหรือไม่มีสิทธิ์)", "Delete failed (row not found or no permission)"); setSave(); return; }
       if (!res) return;
-      for (const id of [...pending.keys()]) { clearTimeout(timers.get(id)); pending.delete(id); }
+      clearTimers(); pending.clear();
       persistPending();
       if (W) { W.stop(); W = null; }
       await loadComps();
@@ -533,12 +543,15 @@
     const nk = $("event").value, old = c.event, same = S.EVENTS[nk].mode === S.EVENTS[old].mode;
     const has = [...athletes().values()].some((a) => (a.shots || []).some(Boolean) || (a.ser || []).some(Boolean) || a.final_pos != null || (a.final_shots || []).some(Boolean) || Number(a.penalty));
     const apply = async () => {
-      await patchComp({ event: nk });
+      if (!(await patchComp({ event: nk }))) { renderAll(); return; }
       if (!same && has) {
-        clearTimers();
-        for (const a of athletes().values()) { a.shots = []; a.ser = []; a.final_pos = null; a.final_shots = []; a.final_so = {}; a.penalty = 0; }
-        pending.clear(); sending.clear(); persistPending();
-        await run(() => sb.from("athletes").update({ shots: [], ser: [], final_pos: null, final_shots: [], final_so: {}, penalty: 0 }).eq("competition_id", c.id));
+        await flushAll();
+        const res = await run(() => sb.from("athletes").update({ shots: [], ser: [], final_pos: null, final_shots: [], final_so: {}, penalty: 0 }).eq("competition_id", c.id));
+        if (res) {
+          clearTimers();
+          for (const a of athletes().values()) { a.shots = []; a.ser = []; a.final_pos = null; a.final_shots = []; a.final_so = {}; a.penalty = 0; }
+          pending.clear(); sending.clear(); persistPending();
+        }
       }
       renderAll();
     };

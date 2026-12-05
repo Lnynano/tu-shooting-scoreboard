@@ -169,12 +169,24 @@ const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
   assert.ok(Patch.loadQueue(storage, "tu-staff-pending-v1:comp-a").has("a1"), "failed Comp A edit stayed in Comp A storage");
   assert.strictEqual(storage.getItem("tu-staff-pending-v1:comp-b"), null, "Comp B storage was NOT polluted by Comp A");
 
-  // 3. Switching back to Comp A & testing event scoring mode switch (ar60 -> ap60) clears finals, penalty, and queue
+  // 3a. Switching event mode while offline must NOT wipe scores or localStorage queue
   rpcHandler = async () => ({ data: null, error: { message: "offline" } });
   getEl("compSel").value = "comp-a";
   getEl("compSel").dispatch("change");
   await wait(40);
   assert.ok(Patch.loadQueue(storage, "tu-staff-pending-v1:comp-a").has("a1"), "Comp A offline edit restored");
+  dbUpdates.length = 0;
+  updateHandler = async () => ({ data: null, error: { message: "offline" } });
+  getEl("event").value = "ap60";
+  getEl("event").dispatch("change");
+  getEl("confirmBox")._yes.onclick();
+  await wait(30);
+  assert.strictEqual(COMP_A.event, "ar60", "failed mode switch reverts comp.event");
+  assert.ok(Patch.loadQueue(storage, "tu-staff-pending-v1:comp-a").has("a1"), "offline queue preserved when mode switch fails");
+  assert.strictEqual(activeWatch.state.athletes.get("a1").final_pos, 1, "athlete finals untouched when mode switch fails");
+
+  // 3b. Switching event scoring mode when online (ar60 -> ap60) clears finals, penalty, and queue
+  updateHandler = async () => ({ data: [{ id: "ok" }], error: null });
   dbUpdates.length = 0;
   getEl("event").value = "ap60";
   getEl("event").dispatch("change");
@@ -186,7 +198,7 @@ const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
   assert.deepStrictEqual(athReset.payload, { shots: [], ser: [], final_pos: null, final_shots: [], final_so: {}, penalty: 0 }, "finals and penalty cleared on mode switch");
   assert.strictEqual(storage.getItem("tu-staff-pending-v1:comp-a"), null, "localStorage queue cleared on mode switch");
 
-  // 4. Atomic startFinal RPC + bulk cancelFinal
+  // 4. Atomic startFinal RPC + bulk cancelFinal flushes pending final shot before clearing
   rpcCalls.length = 0;
   rpcHandler = async (fn, args) => ({ data: 2, error: null });
   activeWatch.state.athletes.get("a1").ser = ["95"];
@@ -198,13 +210,32 @@ const wait = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
   activeWatch.state.athletes.get("a1").final_pos = 1;
   activeWatch.state.athletes.get("a2").final_pos = 2;
+  const order = [];
+  rpcHandler = async (fn) => { order.push("rpc:" + fn); return { data: activeWatch.state.athletes.get("a1"), error: null }; };
+  updateHandler = async (t) => { order.push("upd:" + t); return { data: [{ id: "ok" }], error: null }; };
   dbUpdates.length = 0;
+  getEl("finalPanel").dispatch("input", { target: { dataset: { fin: "a1:0" }, value: "9" } });
   getEl("finalPanel").dispatch("click", { target: { closest: () => ({ dataset: { fa: "cancel" } }) } });
   getEl("confirmBox")._yes.onclick();
-  await wait(30);
+  await wait(450);
   const cancelUpd = dbUpdates.find((u) => u.table === "athletes");
   assert.strictEqual(dbUpdates.filter((u) => u.table === "athletes").length, 1, "cancelFinal sends one bulk update");
   assert.deepStrictEqual(cancelUpd.filter.id_in, ["a1", "a2"]);
+  assert.deepStrictEqual(order, ["rpc:patch_final", "upd:athletes"], "pending final shot flushed BEFORE cancelFinal clears DB");
+  updateHandler = async () => ({ data: [{ id: "ok" }], error: null });
+
+  // 4b. Renaming Comp A and switching to Comp B within 400ms must NOT rename Comp B
+  dbUpdates.length = 0;
+  getEl("compName").value = "Wrong Rename";
+  getEl("compName").dispatch("input");
+  getEl("compSel").value = "comp-b";
+  getEl("compSel").dispatch("change");
+  await wait(450);
+  assert.strictEqual(dbUpdates.filter((u) => u.table === "competitions").length, 0, "pending nameTimer cancelled on comp switch");
+  assert.strictEqual(COMP_B.name, "Comp B", "Comp B name untouched");
+  getEl("compSel").value = "comp-a";
+  getEl("compSel").dispatch("change");
+  await wait(30);
 
   // 5. Logout with unsaved edits clears timers and ALL localStorage queues
   rpcHandler = async () => ({ data: null, error: { message: "offline" } });
