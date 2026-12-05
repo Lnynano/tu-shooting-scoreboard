@@ -74,7 +74,7 @@
       const cat = Scoring.TABS[tab][0];
       const newCatBreak = sections > 0 && lastCat && cat !== lastCat;
       lastCat = cat;
-      // a category with a final: the final result first (it decides the medals), then the qualification table
+
       const fh = Render.finalHTML({ athletes: list, event: comp.event, tab });
       if (fh) html += `<section class="sheet${newCatBreak ? " men-start" : ""}"><h2>${esc(fh.title)} <small>${esc(fh.info)}</small></h2><table><thead>${fh.thead}</thead><tbody>${fh.tbody}</tbody></table></section>`;
       html += `<section class="sheet${newCatBreak && !fh ? " men-start" : ""}"><h2>${esc(h.title)}${fh ? L(" — รอบคัดเลือก", " — Qualification") : ""} <small>${esc(h.info)}</small></h2><table><thead>${h.thead}</thead><tbody>${h.tbody}</tbody></table></section>`;

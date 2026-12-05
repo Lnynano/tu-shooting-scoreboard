@@ -1,4 +1,3 @@
-/* Light / dark toggle. Remembers the choice; default follows the OS (css/style.css handles both). */
 (function () {
   "use strict";
   const KEY = "tu-theme", root = document.documentElement;

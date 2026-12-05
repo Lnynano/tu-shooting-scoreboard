@@ -1,6 +1,3 @@
-/* Pure scoring logic (no DOM, no network). Ported from prototype/issf-scorer.html.
-   Athletes are plain objects: {id,name,uni,cat,relay,lane,shots:[],ser:[]}.
-   Scores are handled x10 as integers (10.4 -> 104; integer 9 -> 90; X -> 100 plus an inner-ten flag). */
 (function (root) {
   "use strict";
 
@@ -79,7 +76,6 @@
   const fmtT = (t, mode) => (mode === "dec" ? (t / 10).toFixed(1) : String(Math.round(t / 10)));
   const serHas = (a, k) => (a.shots || []).slice(k * 10, k * 10 + 10).some(Boolean);
 
-  // A series uses per-shot values if any shot in it is entered, otherwise the series-total entry.
   function stats(a, key) {
     const e = ev(key), n = nSer(key), ser = [], vals = [];
     let total = 0, x = 0, count = 0;
@@ -109,7 +105,6 @@
     return { total: adj, x, count, ser, vals, any, pen, rawTotal: total, status };
   }
 
-  // Tie-break: total -> X (integer events only) -> last series backwards -> last shot backwards.
   function cmp(a, b, mode) {
     if (b.st.total !== a.st.total) return b.st.total - a.st.total;
     if (mode === "int" && b.st.x !== a.st.x) return b.st.x - a.st.x;
@@ -122,7 +117,7 @@
     const mode = ev(key).mode;
     const list = athletes.filter((a) => (a.cat || "W") === cat).map((a) => ({ a, st: stats(a, key) }));
     const byLine = (p, q) =>
-      String(p.a.relay || "").localeCompare(String(q.a.relay || ""), undefined, { numeric: true }) ||   // relay "2" before "10"
+      String(p.a.relay || "").localeCompare(String(q.a.relay || ""), undefined, { numeric: true }) ||
       String(p.a.lane || "").localeCompare(String(q.a.lane || ""), undefined, { numeric: true });
     const scored = list.filter((r) => r.st.any && !isOutStatus(normStatus(r.a.status))).sort((p, q) => cmp(p, q, mode));
     const unscored = list.filter((r) => !r.st.any && !isOutStatus(normStatus(r.a.status))).sort(byLine);
@@ -132,10 +127,6 @@
     return scored.concat(unscored, out);
   }
 
-  // Team = athletes grouped by uni within a category; score = best N members (excluding DNS/DSQ).
-  // By default a team must have N scored members to rank/medal (opts.allowPartial = true allows smaller teams).
-  // Tie-break: total -> X -> combined last series backwards (unless opts.countback === false).
-  // Team names are compared ignoring case, extra spaces and Unicode form (Thai NFC).
   const tidyTeam = (u) => String(u || "").normalize("NFC").replace(/\s+/g, " ").trim();
   const teamKey = (u) => tidyTeam(u).toLowerCase();
 
@@ -155,14 +146,14 @@
     ranked(athletes, cat, key).forEach((r) => {
       const u = tidyTeam(r.a.uni);
       if (!u) return;
-      const k = teamKey(u);                      // "TU", "tu" and " TU  " are the same team
+      const k = teamKey(u);
       if (!groups.has(k)) groups.set(k, { mem: [], names: new Map() });
       const g = groups.get(k);
       g.mem.push(r);
       g.names.set(u, (g.names.get(u) || 0) + 1);
     });
     const out = [...groups.values()].map(({ mem, names }) => {
-      const uni = [...names.entries()].reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];   // most common spelling
+      const uni = [...names.entries()].reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];
       const counted = mem.filter((r) => r.st.any && !isOutStatus(normStatus(r.a.status))).slice(0, size);
       const ser = Array.from({ length: n }, (_, k) => counted.reduce((s, r) => s + r.st.ser[k].t, 0));
       const qualified = allowPartial ? counted.length > 0 : counted.length >= size;
@@ -182,9 +173,6 @@
     return out;
   }
 
-  // Medal winners per category: places 1-3 (exact ties share a place); only ranked athletes and qualified teams.
-  // The one place that decides medals: the podium and the certificates both use it.
-  // {W:{ind:[{place,name,uni,total,x}], team:[{place,uni,members:[names],total,x}]}, M:{...}, O:{...}}
   function medals(athletes, key, teamSize, opts) {
     const out = {};
     for (const cat of CATS) out[cat] = {
@@ -202,7 +190,6 @@
     return /^(m|ชาย|men|male|man)/.test(v) ? "M" : "W";
   };
 
-  // Detect duplicate rows against existing athletes and within the pasted batch itself (same name + team + category).
   const dupeKey = (r) => `${tidyTeam(r.name).toLowerCase()}|${teamKey(r.uni)}|${r.cat || "W"}`;
   function findDuplicates(rows, existing) {
     const seen = new Set((existing || []).map(dupeKey));
@@ -215,7 +202,6 @@
     return { fresh, dupes };
   }
 
-  // Pasted rows: name, uni, cat, relay, lane, S1..Sn (tab or comma separated; header row skipped).
   function parseImport(text, key) {
     const e = ev(key), rows = [];
     let bad = 0;
@@ -236,7 +222,6 @@
     return { rows, bad };
   }
 
-  // Results as rows of cells (women, women team, men, men team, plus open when present). Shared by CSV and TSV output.
   function resultRows(athletes, key, teamSize, title, opts) {
     const e = ev(key), n = nSer(key);
     const out = [[`# ${title || ""}`, e.name]];
@@ -257,7 +242,7 @@
     }
     return out;
   }
-  // Typed result tables (numbers stay numbers) for spreadsheet export. {W:{ind:[], team:[]}, M:{...}, O:{...}}
+
   function resultTables(athletes, key, teamSize, opts) {
     const out = {};
     for (const cat of CATS) {
@@ -280,14 +265,12 @@
     return out;
   }
 
-  // Text that starts with = + - @ (or a tab / line break) would run as a formula in Excel / Sheets: prefix it with '.
-  // Only text is touched; numbers stay as they are.
   const safeCell = (v) => (typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? "'" + v : v);
   const joinRows = (rows, sep, needsQuote) => rows.map((r) => r.map((v) => { v = safeCell(v); return needsQuote.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(sep)).join("\n");
   const rowsToCSV = (rows) => joinRows(rows, ",", /[",\n]/);
   const rowsToTSV = (rows) => joinRows(rows, "\t", /["\t\n]/);
   const toCSV = (athletes, key, teamSize, title, opts) => rowsToCSV(resultRows(athletes, key, teamSize, title, opts));
-  // Tab-separated: pastes straight into separate cells in Google Sheets / Excel.
+
   const toTSV = (athletes, key, teamSize, title, opts) => rowsToTSV(resultRows(athletes, key, teamSize, title, opts));
 
   const api = { EVENTS, CATS, TABS, STATUSES, ev, nSer, normStatus, isOutStatus, parsePenalty, parseShot, parseSeries, fmtT, serHas, stats, cmp, ranked, teams, normCat, parseImport, findDuplicates, resultRows, toCSV, toTSV, rowsToCSV, rowsToTSV, safeCell, medals, tidyTeam, teamKey, resultTables };

@@ -1,4 +1,3 @@
-/* TU Shooting Scoreboard — range-office scorebook layout. Light = red + white, dark = red + black */
 :root{
   --bg:#f6f2f2; --paper:#ffffff; --ink:#1c1c1c; --muted:#6b6b6b; --line:#e6dcdc;
   --accent:#c8102e; --accent-soft:#fde8ea; --gold:#c8102e; --gold-soft:#fde8ea; --gold-ink:#ffffff; --brand:#ffffff;
@@ -78,7 +77,7 @@ td.tt{font-family:var(--display);font-weight:700;font-size:1.25rem;color:var(--a
 .empty{color:var(--muted);padding:22px 4px;line-height:1.7;white-space:normal;text-align:left;font-family:var(--body)}
 .add{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .add input{flex:1 1 130px}
-/* staff: score card */
+
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
 .fields label.f input,.fields label.f select{width:100%}
 .big{font-family:var(--display);font-weight:700;font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
@@ -107,14 +106,14 @@ input[aria-invalid=true]{background:var(--accent-soft)!important;border-color:va
 .import pre{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;margin:6px 0}
 .rules{font-size:.8rem;color:var(--muted);line-height:1.7}
 .rules b{color:var(--ink);font-weight:500}
-/* staff: login + save status */
+
 .login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
 .login label.f input{width:100%}
 .save{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
 .save.ok{color:var(--ok)}
 .save.err{color:var(--accent);font-weight:600}
 .linkrow{font-size:.82rem;color:var(--muted)}
-/* projector board */
+
 body.board{font-size:clamp(16px,1.5vw,30px);padding-block:2vh}
 body.board .wrap{max-width:none}
 body.board h1{font-size:clamp(2.2rem,4.2vw,5rem)}
@@ -128,7 +127,7 @@ body.board td{font-size:clamp(1rem,1.5vw,1.9rem);padding:.45em .4em}
 body.board td.name{font-size:clamp(1.05rem,1.6vw,2rem)}
 body.board td.total{font-size:clamp(1.1rem,1.7vw,2.1rem)}
 body.board td.rank,body.board td.tt{font-size:clamp(1.3rem,2vw,2.6rem)}
-/* Podium (award ceremony, board only): 2 - 1 - 3 steps. Medal colours are dark enough for white numbers. */
+
 :root{--medal-1:#a87f12; --medal-2:#77818c; --medal-3:#9a5a32}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,32px);align-items:end;padding-top:.5em}
 .pcol{display:flex;flex-direction:column;gap:.4em;min-width:0}
@@ -154,7 +153,7 @@ html[lang="en"] .l-th{display:none}
 html:not([lang="en"]) .l-en{display:none}
 .hdr-link{font-family:var(--body);font-size:.88rem;color:var(--band-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--band-ink) 55%,transparent);border-radius:4px;padding:7px 12px;white-space:nowrap}
 .hdr-link:hover{border-color:#fff}
-/* on-screen score keypad */
+
 .keypad{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:4px solid var(--accent);padding:6px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.28)}
 body.has-kp{padding-bottom:300px}
 .kp-head{max-width:520px;margin:0 auto 6px;font-family:var(--mono);font-size:.8rem;color:var(--muted);text-align:center}
@@ -166,12 +165,12 @@ button.kp.kp-x{color:var(--accent);border-color:var(--accent)}
 button.kp.kp-w{font-size:1.3rem}
 button.kp.kp-n{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.2rem}
 #kpBtn{font-size:1.1rem;padding:5px 10px}
-/* narrow screens: let the header controls wrap instead of widening the page */
+
 .status{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 #userBox{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
 #userEmail{overflow-wrap:anywhere;min-width:0}
 header>div{min-width:0}
-/* change history */
+
 .hrow{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px dashed var(--line)}
 .hmeta{font-family:var(--mono);font-size:.74rem;color:var(--muted);line-height:1.4}
 .hbody{font-size:.9rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
@@ -181,13 +180,13 @@ header>div{min-width:0}
 .tag.del{color:var(--accent)}
 label.chk{display:inline-flex;gap:6px;align-items:center;font-size:.85rem}
 @media (max-width:620px){.hrow{grid-template-columns:1fr auto}.hmeta{grid-column:1/-1}}
-/* public search + relay filter */
+
 .filters{align-items:flex-end}
 .filters .grow{flex:1 1 220px}
 .filters input[type=search]{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 10px}
 .plink{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font-size:.88rem;text-decoration:none;white-space:nowrap}
 .plink:hover{border-color:var(--ink)}
-/* athlete detail popup */
+
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
 .modal-card{position:relative;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:8px;max-width:640px;width:100%;margin:4vh auto;padding:16px}
 .modal-x{position:absolute;top:8px;right:8px;padding:4px 10px;font-size:1rem}
@@ -212,13 +211,13 @@ body.modal-open{overflow:hidden}
 tbody tr.row.click td.name{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent);text-underline-offset:3px}
 .sub.updated{margin-top:2px;font-family:var(--mono);font-size:.8rem}
 .sub.updated:empty{display:none}
-/* QR code on the projector board */
+
 .qrbox{display:flex;align-items:center;gap:10px;color:var(--band-ink)}
 .qrbox .qrimg{width:clamp(76px,9vw,150px);line-height:0;border-radius:6px;overflow:hidden;background:#fff}
 .qrbox .qrimg svg{width:100%;height:auto;display:block}
 .qrbox .qrcap{font-size:clamp(.75rem,1.1vw,1.3rem);font-weight:600;line-height:1.25}
 @media (max-width:700px){.qrbox{display:none}}
-/* past results list + banner */
+
 .notice.past{background:var(--gold-soft);border-style:solid;border-color:var(--accent)}
 .comps{display:flex;flex-direction:column;gap:10px}
 .comp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:12px 14px}
@@ -231,22 +230,22 @@ tbody tr.row.click td.name{text-decoration:underline;text-decoration-color:color
 .btnlink.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btnlink:hover{border-color:var(--ink)}
 .comp .tag{display:inline-block;vertical-align:middle;white-space:nowrap}
-/* logo in page headers */
+
 header>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
 header>div:first-child>.logo{grid-column:1;grid-row:1 / span 6;width:clamp(60px,6.5vw,92px);height:auto;border-radius:16%}
 header>div:first-child>:not(.logo){grid-column:2}
 body.board header>div:first-child>.logo{width:clamp(72px,7vw,130px)}
-/* "now shooting" relay */
+
 tbody tr.row.now td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 tbody tr.row.now td:first-child{box-shadow:inset 5px 0 0 var(--accent)}
 .nowbadge{margin:4px 0 0;display:inline-block;font-weight:600;font-size:.85rem;background:#fff;color:#c8102e;border-radius:99px;padding:2px 12px}
 .nowbadge[hidden]{display:none}
 body.board .nowbadge{font-size:clamp(.9rem,1.4vw,1.6rem)}
-/* mobile name sub-line + hint (only shown on the public page on phones) */
+
 .name-uni,.tap-hint{display:none}
 @media (max-width:640px){
   body.pub{padding-inline:12px;padding-block:12px 32px}
-  /* compact header */
+
   body.pub header{padding:12px 14px;gap:10px;border-bottom-width:4px}
   body.pub header>div:first-child>.logo{width:44px}
   body.pub h1{font-size:clamp(1.2rem,6.2vw,1.6rem)}
@@ -254,10 +253,10 @@ body.board .nowbadge{font-size:clamp(.9rem,1.4vw,1.6rem)}
   body.pub header .status{width:100%;justify-content:flex-start;gap:6px}
   body.pub header .status button,body.pub .hdr-link{padding:5px 10px;font-size:.8rem}
   body.pub .board-link{display:none}
-  /* tabs as an even 2x2 grid */
+
   body.pub .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   body.pub .tabs button{font-size:.95rem;padding:8px 10px}
-  /* table: # · Name (+ team) · Total · Shots — series are in the tap-to-open detail */
+
   body.pub .c-relay,body.pub .c-lane,body.pub .c-uni,body.pub .c-ser,body.pub td.ser{display:none}
   body.pub .name-uni{display:block;font-size:.78rem;color:var(--muted);text-decoration:none}
   body.pub td.name{min-width:0;width:100%}
@@ -267,13 +266,13 @@ body.board .nowbadge{font-size:clamp(.9rem,1.4vw,1.6rem)}
   body.pub .tap-hint{display:block;margin:10px 0 0;font-size:.78rem;color:var(--muted)}
   body.pub .plink{margin-left:0}
 }
-/* EN | TH switch (header) */
+
 .lang-seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--band-ink) 55%,transparent);border-radius:4px;overflow:hidden}
 header .lang-seg button{border:0;border-radius:0;padding:6px 10px;font-family:var(--mono);font-weight:600;font-size:.78rem;background:transparent;color:var(--band-ink);opacity:.75}
 header .lang-seg button[aria-pressed=true]{background:var(--band-ink);color:var(--band);opacity:1}
 :root:not([data-theme="light"]) header .lang-seg button[aria-pressed=true]{color:#000}
 body.board header .lang-seg button{font-size:clamp(.8rem,1.1vw,1.3rem)}
-/* summary strip (public page) */
+
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .stats:empty{display:none}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -283,7 +282,7 @@ body.board header .lang-seg button{font-size:clamp(.8rem,1.1vw,1.3rem)}
   body.pub .stats{display:none}
   body.pub header .lang-seg button{padding:5px 9px}
 }
-/* Final panel (staff): entry grid, 24 shots; the column being fired is highlighted */
+
 .panel.final h3{font-size:.95rem;margin:4px 0 6px}
 .fsetup{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .fsetup label.chk{margin:2px 10px 2px 0}
@@ -298,10 +297,10 @@ body.board header .lang-seg button{font-size:clamp(.8rem,1.1vw,1.3rem)}
 .fgrid td.next input{border-color:var(--accent);background:var(--accent-soft)}
 .fgrid input.bad{border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--accent-soft)}
 .fgrid input:disabled{opacity:.35}
-/* panel header with Final / Qualification toggle */
+
 .panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
 .panel-head h2{margin:0}
-/* status pills, penalties, incomplete teams, top-8 Q cutline */
+
 .pill.q{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font-weight:700}
 .pill.st-dnf{background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold)}
 .pill.st-dns{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
@@ -316,7 +315,7 @@ tbody tr.qcut td{border-bottom:2px dashed var(--accent)}
 .fgrid tr.gold td.name,.fgrid tr.gold td.total{color:var(--medal-1)}
 .sorow{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .sorow input{width:5em;font-family:var(--mono);text-align:center}
-/* Final view (board / public page / print): medal rows by place, eliminated rows muted, single shots as a strip */
+
 tr.row.final td.singles{white-space:normal;line-height:1.7}
 tr.row.final td.singles span{display:inline-block;font-family:var(--mono);font-size:.82em;min-width:2.9em;text-align:center;margin:0 2px 2px 0;padding:0 3px;border:1px solid var(--line);border-radius:3px}
 tr.row.final td.fstat{white-space:nowrap;font-size:.85em}
@@ -324,7 +323,7 @@ tr.row.final.out td{color:var(--muted)}
 tr.row.final.p1 td.name,tr.row.final.p1 td.total{color:var(--medal-1)}
 tr.row.final.p2 td.name,tr.row.final.p2 td.total{color:var(--medal-2)}
 tr.row.final.p3 td.name,tr.row.final.p3 td.total{color:var(--medal-3)}
-/* Final shot timer on the projector board */
+
 .ftimer-bar{display:flex;align-items:baseline;justify-content:center;gap:.6em;background:var(--band);color:var(--band-ink);border-radius:6px;padding:.2em .8em;font-family:var(--display);font-weight:700}
 .ftimer-bar .lbl{font-size:clamp(1rem,1.8vw,2.2rem);text-transform:uppercase;letter-spacing:.04em;opacity:.85}
 .ftimer-bar .clock{font-family:var(--mono);font-size:clamp(2rem,4.5vw,5.5rem);line-height:1.1;font-variant-numeric:tabular-nums}

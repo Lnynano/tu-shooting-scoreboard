@@ -1,5 +1,3 @@
-/* TH / EN switch. Static HTML uses <span class="l-th">…</span><span class="l-en">…</span> (css hides one);
-   JS-built text uses I18n.L(thai, english). Re-render hooks: I18n.onChange(fn). */
 (function () {
   "use strict";
   const KEY = "tu-lang", root = document.documentElement, cbs = [];
@@ -26,7 +24,6 @@
   };
   window.I18n = api;
 
-  // EN | TH segmented switch: the active language is highlighted, so it is never ambiguous.
   let seg = null;
   function paint() {
     if (!seg) return;

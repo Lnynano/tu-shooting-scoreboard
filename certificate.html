@@ -56,7 +56,6 @@
   const c = Render.getParam("c");
   let state = null;
 
-  // date / signer are remembered in this browser only (a convenience; nothing is saved to the database)
   const KEY = "tu-cert";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}

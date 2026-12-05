@@ -1,13 +1,11 @@
--- Change history: every insert / update / delete on athletes is recorded by a trigger
--- (who, when, what changed: old -> new). Only staff can read it; nobody can write to it directly.
 create table if not exists public.athlete_log (
   id               bigint generated always as identity primary key,
   athlete_id       uuid not null,
   competition_id   uuid not null,
   athlete_name     text not null,
   action           text not null check (action in ('insert', 'update', 'delete')),
-  changes          jsonb not null default '[]'::jsonb,   -- [{"f":"ser","i":0,"old":"90","new":"91"}, {"f":"lane","old":"1","new":"2"}]
-  snapshot         jsonb,                                 -- full old row, kept on delete so it can be restored
+  changes          jsonb not null default '[]'::jsonb,
+  snapshot         jsonb,
   changed_by       uuid,
   changed_by_email text,
   changed_at       timestamptz not null default now()

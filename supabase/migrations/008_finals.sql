@@ -1,20 +1,9 @@
--- Finals (10m Air Pistol / 10m Air Rifle). Logic lives in js/finals.js; the database only stores the entries.
---   athletes.final_pos   : start position 1-8 in the final (null = not a finalist). Set when staff start the final.
---   athletes.final_shots : final shots in order, e.g. {"10.4","9.8"} (rifle) or {"10","X"} (pistol)
---   athletes.final_so    : shoot-off shots keyed by the shot number of the tie, e.g. {"12": ["10.1", "9.8"]}
---   competitions.show_final : projector board / public page show the final instead of the qualification table
--- Existing RLS covers the new columns (everyone reads, staff write) and realtime already includes both tables.
 alter table public.athletes
   add column if not exists final_pos smallint check (final_pos between 1 and 8),
   add column if not exists final_shots text[] not null default '{}',
   add column if not exists final_so jsonb not null default '{}'::jsonb;
 alter table public.competitions add column if not exists show_final boolean not null default false;
 
--- Safe edits of final entries, like patch_athlete (004) but for the final columns. A new function instead of
--- changing patch_athlete, so the live site keeps working while this is rolled out.
---   shot_patch : {"11": "10.4"}            index (0-based) -> value
---   so_patch   : {"12": {"0": "10.1"}}     shot number of the tie -> shoot-off round (0-based) -> value
--- SECURITY INVOKER: row level security still limits this to staff.
 create or replace function public.patch_final(
   aid uuid,
   shot_patch jsonb default '{}'::jsonb,

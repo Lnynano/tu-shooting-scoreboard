@@ -1,4 +1,3 @@
--- Atomically make exactly one competition active. SECURITY INVOKER, so RLS still limits it to staff.
 create or replace function public.set_active_competition(cid uuid)
 returns void
 language sql

@@ -116,18 +116,18 @@
     $("fCount").textContent = on && h.count.total ? I18n.L(`แสดง ${h.count.shown} จาก ${h.count.total}`, `Showing ${h.count.shown} of ${h.count.total}`) : "";
     if (state && state.loaded && !comp)
       $("tbody").innerHTML = c ? `<tr><td colspan="20" class="empty">${I18n.L("ไม่พบการแข่งขันนี้ — อาจถูกลบไปแล้ว", "Competition not found — it may have been deleted")} · <a href="results.html">${I18n.L("ดูผลย้อนหลังทั้งหมด", "See all past results")}</a></td></tr>` : Render.noActiveHTML();
-    // viewing a competition that is not the one currently displayed
+
     const past = !!(comp && !comp.is_active);
     $("pastBanner").hidden = !past;
     if (past) $("pastBanner").innerHTML = `${I18n.L("📁 ผลย้อนหลัง — ไม่ใช่รายการที่แสดงอยู่ตอนนี้", "📁 Past results — not the competition displayed right now")} · <a href="./">${I18n.L("ไปที่ผลสด", "Go to the live scoreboard")}</a> · <a href="results.html">${I18n.L("ผลย้อนหลังทั้งหมด", "All past results")}</a>`;
   }
-  // relay dropdown: only shown when there is more than one relay
+
   function drawRelays(list) {
     const relays = [...new Set(list.map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     if (F.relay && !relays.includes(F.relay)) relays.push(F.relay);
     const sel = $("relaySel");
     const html = `<option value="">${I18n.L("ทุกผลัด", "All relays")}</option>` + relays.map((r) => `<option value="${Render.esc(r)}">${I18n.L("ผลัด ", "Relay ")}${Render.esc(r)}</option>`).join("");
-    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }   // do not rebuild while the list is open
+    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
     sel.value = F.relay;
     $("relayWrap").hidden = relays.length < 2 && !F.relay;
   }
@@ -142,7 +142,7 @@
   $("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { F.q = $("q").value; syncUrl(); draw(); }, 120); });
   $("relaySel").addEventListener("change", () => { F.relay = $("relaySel").value; syncUrl(); draw(); });
   $("clearF").addEventListener("click", () => { F.q = ""; F.relay = ""; $("q").value = ""; syncUrl(); draw(); });
-  // athlete detail popup (live: refreshes when scores change while it is open)
+
   let openId = null;
   function drawDetail() {
     const comp = state && state.comp, list = state ? state.list() : [];

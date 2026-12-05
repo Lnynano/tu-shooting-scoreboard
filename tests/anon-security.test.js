@@ -1,8 +1,3 @@
-// Run: node tests/anon-security.test.js        (needs internet; set SKIP_NETWORK_TESTS=1 to skip)
-// Calls the LIVE Supabase API with the public (anon) key exactly as any visitor could, and checks that
-// reads of public data work while every write / private read is refused.
-// Safety: every write body is invalid on purpose (violates a NOT NULL / CHECK / type), or targets a row that does not
-// exist, so even if a policy were wrongly open this test would not create or change any data.
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
@@ -26,16 +21,13 @@ async function call(method, p, body) {
   const expect = (label, got, ok) => { const pass = ok.includes(got); console.log(`${pass ? "ok  " : "FAIL"} ${label} -> ${got}`); if (!pass) failures.push(`${label}: got ${got}, expected ${ok.join("/")}`); };
   const DENY = [401, 403];
 
-  // public reads must work
   expect("anon read competitions", await call("GET", "/rest/v1/competitions?select=id&limit=1"), [200]);
   expect("anon read podium switch", await call("GET", "/rest/v1/competitions?select=show_podium&limit=1"), [200]);
   expect("anon read athletes", await call("GET", "/rest/v1/athletes?select=id&limit=1"), [200]);
 
-  // private reads must be refused
   expect("anon read staff", await call("GET", "/rest/v1/staff?select=*"), DENY);
   expect("anon read athlete_log", await call("GET", "/rest/v1/athlete_log?select=*"), DENY);
 
-  // writes must be refused (bodies are invalid on purpose, see the header)
   expect("anon insert athletes", await call("POST", "/rest/v1/athletes", {}), DENY);
   expect("anon insert competitions", await call("POST", "/rest/v1/competitions", { team_size: 99 }), DENY);
   expect("anon insert staff", await call("POST", "/rest/v1/staff", { user_id: "not-a-uuid" }), DENY);
@@ -55,7 +47,6 @@ async function call(method, p, body) {
   expect("anon rpc start_final_timer", await call("POST", "/rest/v1/rpc/start_final_timer", { cid: NOROW, cat: "W", label: "S1", secs: 50 }), DENY);
   expect("anon rpc comp_unlocked", await call("POST", "/rest/v1/rpc/comp_unlocked", { cid: NOROW }), DENY);
 
-  // public sign-up must be switched off
   const settings = await (await fetch(URL_ + "/auth/v1/settings", { headers: { apikey: KEY } })).json();
   const signupOff = settings.disable_signup === true;
   console.log(`${signupOff ? "ok  " : "FAIL"} auth sign-ups disabled -> ${settings.disable_signup}`);

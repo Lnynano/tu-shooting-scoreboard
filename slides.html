@@ -75,7 +75,6 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .btn-chip.red{background:var(--red);border-color:var(--red)}
 code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:#fff}
 
-/* Step cards (numbered 1, 2, 3...) */
 .steps{display:grid;gap:clamp(10px,1.3vw,18px)}
 .steps.c3{grid-template-columns:repeat(3,1fr)}
 .steps.c4{grid-template-columns:repeat(4,1fr)}
@@ -84,7 +83,6 @@ code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.08);bo
 .step-card h3{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(16px,1.65vw,23px)}
 .step-card p{margin:0;font-size:clamp(11.5px,1.1vw,16px);line-height:1.48;color:#dce0e8}
 
-/* Cover */
 .cover{justify-content:center;gap:clamp(14px,2vw,28px);background:radial-gradient(circle at 82% 24%,rgba(200,16,46,.32),transparent 46%),radial-gradient(circle at 14% 85%,rgba(240,180,41,.15),transparent 42%),linear-gradient(135deg,#120d10 0%,#14161c 58%,#0f1116 100%)}
 .cover-top{display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
 .cover-logo{width:clamp(68px,8vw,120px);height:auto;border-radius:18%;box-shadow:0 12px 30px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.15)}
@@ -100,24 +98,20 @@ code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.08);bo
 .toc-box b{display:block;font-family:var(--display);font-size:clamp(16px,1.65vw,23px);margin-bottom:3px}
 .toc-box span{font-size:clamp(10.5px,1vw,14px);color:var(--muted)}
 
-/* UI mockup strips */
 .mock-bar{background:#0f1116;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .mock-tabs{display:flex;flex-wrap:wrap;gap:6px}
 .mock-tab{font-size:clamp(10.5px,1vw,14px);padding:5px 11px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .mock-tab.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 
-/* Mini keypad */
 .kp-demo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:240px;width:100%;margin:4px auto 0}
 .kp-demo span{display:flex;align-items:center;justify-content:center;aspect-ratio:1.35;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:var(--display);font-weight:700;font-size:clamp(13px,1.35vw,19px)}
 .kp-demo span.x{color:#ff6b81;border-color:var(--red)}
 .kp-demo span.empty{background:transparent;border-color:transparent}
 
-/* Trouble table */
 .qa{display:flex;flex-direction:column;gap:8px}
 .qa-row{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:clamp(11px,1.05vw,15px);line-height:1.45}
 .qa-row b{color:var(--gold)}
 
-/* Closing + live QR */
 .closing{display:grid;grid-template-columns:1.35fr .85fr;gap:clamp(16px,2.2vw,30px);align-items:center}
 .link-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .link-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:3px}
@@ -131,7 +125,6 @@ code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.08);bo
 .qr-card .qr-url{font-family:var(--mono);font-size:clamp(11px,1.05vw,14px);font-weight:600;color:var(--red);margin-top:8px}
 .qr-card .qr-cap{font-size:clamp(11px,1vw,14px);color:#444;margin-top:2px}
 
-/* Bottom bar */
 .toolbar{position:fixed;left:0;right:0;bottom:0;height:52px;background:rgba(13,14,18,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;z-index:30}
 .tb-group{display:flex;align-items:center;gap:8px}
 .toolbar button{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -141,7 +134,6 @@ code{font-family:var(--mono);font-size:.88em;background:rgba(255,255,255,.08);bo
 .prog{position:fixed;left:0;right:0;bottom:52px;height:3px;background:rgba(255,255,255,.06);z-index:31}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .25s ease}
 
-/* Grid overview (G): clean chapter cards so thumbnails never clip or overlap */
 body.grid-mode .stage{overflow-y:auto;align-items:flex-start;padding:24px 24px 76px}
 body.grid-mode .deck{width:100%;max-width:1240px;aspect-ratio:auto;background:transparent;border:0;box-shadow:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;overflow:visible}
 body.grid-mode .slide{position:relative;display:flex!important;justify-content:space-between;aspect-ratio:16 / 9;border-radius:10px;border:2px solid var(--line);cursor:pointer;padding:18px 20px 14px;overflow:hidden;transform:none!important}
@@ -181,7 +173,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
 <div class="stage">
   <div class="deck" id="deck">
 
-    <!-- SLIDE 1: COVER / TABLE OF CONTENTS -->
     <section class="slide cover active">
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
         <span class="pill ok"><span class="dot"></span> shooting.lnynano.com</span>
@@ -219,7 +210,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       </div>
     </section>
 
-    <!-- SLIDE 2: SPECTATORS STEP 1 -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -265,7 +255,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือผู้ชมและนักกีฬา</span><span class="l-en">Spectator &amp; Athlete Guide</span></div>
     </section>
 
-    <!-- SLIDE 3: SPECTATORS STEP 2 -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -309,7 +298,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือผู้ชมและนักกีฬา</span><span class="l-en">Spectator &amp; Athlete Guide</span></div>
     </section>
 
-    <!-- SLIDE 4: STAFF STEP 1 - SETUP & IMPORT -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -352,7 +340,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 1</span><span class="l-en">Staff Guide — Step 1</span></div>
     </section>
 
-    <!-- SLIDE 5: STAFF STEP 2 - SCORE ENTRY -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -395,7 +382,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 2</span><span class="l-en">Staff Guide — Step 2</span></div>
     </section>
 
-    <!-- SLIDE 6: STAFF SPECIAL CASES & UNDO -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -437,7 +423,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — กรณีพิเศษ</span><span class="l-en">Staff Guide — Special Cases</span></div>
     </section>
 
-    <!-- SLIDE 7: STAFF STEP 3 - FINALS -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -480,7 +465,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 3</span><span class="l-en">Staff Guide — Step 3</span></div>
     </section>
 
-    <!-- SLIDE 8: STAFF STEP 4 - CEREMONY, LOCK & EXPORTS -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -522,7 +506,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">คู่มือเจ้าหน้าที่ — ขั้นที่ 4</span><span class="l-en">Staff Guide — Step 4</span></div>
     </section>
 
-    <!-- SLIDE 9: PROJECTOR & TROUBLESHOOTING -->
     <section class="slide">
       <div class="s-head">
         <div>
@@ -564,7 +547,6 @@ body.grid-mode .slide .s-foot{font-size:10px;padding-top:8px}
       <div class="s-foot"><span class="brand"><img src="img/logo.png" alt="">TU Shooting Scoreboard</span><span class="l-th">จอใหญ่ &amp; แก้ปัญหาหน้างาน</span><span class="l-en">Projector &amp; Quick Help</span></div>
     </section>
 
-    <!-- SLIDE 10: QUICK LINKS + LIVE QR -->
     <section class="slide">
       <div class="s-head">
         <div>

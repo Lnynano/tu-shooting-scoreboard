@@ -1,5 +1,3 @@
-// Run: node tests/domain.test.js
-// The custom domain lives in two places that must agree: the CNAME file and the absolute URLs in the share tags.
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
@@ -17,7 +15,6 @@ for (const page of ["index.html", "board.html", "results.html"]) {
   }
 }
 
-// no page may hard-code the old github.io address or a /repo-name/ path (assets must stay relative so the site works at the domain root)
 for (const f of fs.readdirSync(root).filter((n) => n.endsWith(".html"))) {
   const html = fs.readFileSync(path.join(root, f), "utf8");
   assert.ok(!/github\.io/.test(html), `${f}: still mentions github.io`);

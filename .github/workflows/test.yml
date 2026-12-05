@@ -1,6 +1,5 @@
 name: Tests
 
-# Runs on every pull request and every push to main.
 on:
   pull_request:
   push:

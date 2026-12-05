@@ -13,7 +13,9 @@ Live ISSF shooting scoreboard for TU Shooting Club — static site (GitHub Pages
 | `print.html` | ทุกคน / เจ้าหน้าที่    | ใบสรุปผลสำหรับพิมพ์ A4 แนวนอน ขาว-ดำ (หญิง, ทีมหญิง, ชาย, ทีมชาย + ช่องเซ็นชื่อ) · `?print=1` เปิดหน้าต่างพิมพ์อัตโนมัติ                                                                |
 | `certificate.html` | เจ้าหน้าที่ | เกียรติบัตร A4 แนวนอน 1 ใบต่อผู้ได้เหรียญ (บุคคล/ทีม) ใส่วันที่และผู้ลงนามแล้วพิมพ์ — เปิดจากปุ่ม 🏅 ในหน้า staff |
 | `qr.html` | เจ้าหน้าที่ | โปสเตอร์ QR สำหรับติดที่สนาม สแกนเพื่อดูผลสด |
-| `staff.html` | เจ้าหน้าที่ (ล็อกอิน)  | สร้าง/ตั้งค่าการแข่งขัน, เพิ่มนักกีฬา, กรอกคะแนน, วางจาก Excel, ประวัติการแก้ไข + ย้อนกลับ, พิมพ์ผล, คัดลอกผลไปวางใน Sheets/Excel                                                        |
+| `guide.html` | ทุกคน / เจ้าหน้าที่ | คู่มือฉบับย่อ 2 ภาษา พิมพ์ 1 หน้า A4 แจกในสนามได้ |
+| `slides.html` | ทุกคน / เจ้าหน้าที่ | สไลด์คู่มือวิธีใช้งานทีละขั้นตอน 10 หน้า (2 ภาษา, บันทึก PDF 16:9 ได้) |
+| `staff.html` | เจ้าหน้าที่ (ล็อกอิน)  | สร้าง/ตั้งค่าการแข่งขัน, เพิ่มนักกีฬา, กรอกคะแนน, วางจาก Excel, ประวัติการแก้ไข + ย้อนกลับ, พิมพ์ผล, คัดลอกผลไปวางใน Sheets/Excel |
 
 ทุกหน้ามีปุ่มสลับภาษา **ไทย / English** และโหมด **สว่าง / มืด** (จำค่าที่เลือกไว้ในเครื่อง)
 Every page has a **Thai / English** switch and a **light / dark** button (remembered per device).
@@ -131,7 +133,7 @@ LINE/Facebook จดจำภาพตัวอย่างไว้ (cache): �
 npx serve .
 ```
 
-เปิด http://localhost:3000 (`/index.html`, `/board.html`, `/results.html`, `/staff.html`, `/print.html`, `/certificate.html`, `/qr.html`)
+เปิด http://localhost:3000 (`/index.html`, `/board.html`, `/results.html`, `/staff.html`, `/print.html`, `/certificate.html`, `/qr.html`, `/guide.html`, `/slides.html`)
 
 ## ทดสอบ / Tests
 

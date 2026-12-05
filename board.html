@@ -79,7 +79,7 @@
   const CYCLE_MS = (+Render.getParam("every") || 15) * 1000;
   const ROWS_PARAM = +Render.getParam("rows") || 0;
   const rowsPerPage = () => ROWS_PARAM > 0 ? ROWS_PARAM : Math.min(22, Math.max(8, Math.floor((window.innerHeight - 320) / 56)));
-  let tab = 0, page = 0, pages = 1, paused = false, state = null, started = Date.now(), counts = [0, 0, 0, 0, 0, 0];   // counts: rows per tab, set in draw()
+  let tab = 0, page = 0, pages = 1, paused = false, state = null, started = Date.now(), counts = [0, 0, 0, 0, 0, 0];
 
   function draw() {
     const comp = state && state.comp;
@@ -98,7 +98,7 @@
     if (!podium && pages > 1) $("evInfo").textContent += ` · ${I18n.L("หน้า", "Page")} ${page + 1}/${pages}`;
     if (state && state.loaded && !comp)
       $("tbody").innerHTML = Render.noActiveHTML();
-    // award ceremony: staff ticked "Podium on projector" -> top 3 of this tab instead of the table
+
     $("tableBox").hidden = podium; $("podium").hidden = !podium;
     if (podium) {
       const p = Render.podiumHTML({ athletes: list, event: comp.event, teamSize: comp.team_size, allowPartial: !!(comp && comp.allow_partial_team), tab });
@@ -107,7 +107,7 @@
     }
   }
   function go(i, p = 0) { tab = (i + counts.length) % counts.length; page = p; started = Date.now(); draw(); }
-  // auto-cycle and arrow keys paginate tall tables first, then skip empty tabs; clicking a tab opens page 1
+
   function step(d) {
     const podium = !!(state && state.comp && state.comp.show_podium);
     if (!podium && d > 0 && page + 1 < pages) { page++; started = Date.now(); draw(); return; }
@@ -132,7 +132,7 @@
   setInterval(() => {
     const el = Date.now() - started;
     $("bar").style.width = paused ? "100%" : Math.min(100, (el / CYCLE_MS) * 100) + "%";
-    // final timer running (final view on): stay on that category's final and count down (using server clock offset)
+
     const comp = state && state.comp, t = comp && comp.show_final ? Finals.timerLeft(comp.final_timer, TU.serverNow()) : null;
     $("ftimer").hidden = !t;
     if (t) {
@@ -144,11 +144,10 @@
       started = Date.now();
       return;
     }
-    const emptyHere = counts[tab] === 0 && counts.some((n) => n > 0);   // e.g. opened on the women tab with only men entered
+    const emptyHere = counts[tab] === 0 && counts.some((n) => n > 0);
     if (!paused && (el >= CYCLE_MS || emptyHere)) step(1);
   }, 200);
 
-  // QR code to the public scoreboard (plain address = always the competition that is currently displayed)
   try { $("qrSvg").innerHTML = QR.svg(QR.publicUrl(false)); $("qrBox").hidden = false; } catch (e) {}
   let live = ["connecting"];
   const paintLive = () => {

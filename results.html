@@ -62,7 +62,6 @@
   const L = I18n.L, esc = Render.esc;
   let rows = null, error = "";
 
-  // competitions + the updated_at of their athletes (to show the last scoring time and the athlete count)
   async function load() {
     const { data, error: err } = await TU.sb.from("competitions")
       .select("id,name,event,team_size,is_active,created_at,athletes(updated_at)")
@@ -72,7 +71,7 @@
       const times = (c.athletes || []).map((a) => Date.parse(a.updated_at)).filter(Boolean);
       return { ...c, count: (c.athletes || []).length, last: times.length ? Math.max(...times) : Date.parse(c.created_at) };
     })
-      .filter((c) => c.count > 0 || c.is_active)                 // empty competitions have nothing to look at
+      .filter((c) => c.count > 0 || c.is_active)
       .sort((a, b) => (b.is_active - a.is_active) || (b.last - a.last));
     error = "";
     draw();

@@ -52,19 +52,19 @@
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const c0 = new URLSearchParams(location.search).get("c"), c = TU.isId(c0) ? c0 : null;   // ignore a broken ?c=
+  const c0 = new URLSearchParams(location.search).get("c"), c = TU.isId(c0) ? c0 : null;
   let lockOn = false;
   function draw() {
     const url = QR.publicUrl(lockOn);
     $("qr").innerHTML = QR.svg(url);
     $("url").textContent = url;
   }
-  $("lockWrap").hidden = !c;                 // the lock option only makes sense when a competition was chosen
+  $("lockWrap").hidden = !c;
   $("lock").addEventListener("change", () => { lockOn = $("lock").checked; draw(); });
   $("printBtn").onclick = () => window.print();
   I18n.onChange(draw);
   draw();
-  // competition name under the title (the chosen one, otherwise the one currently displayed)
+
   let q = TU.sb.from("competitions").select("name");
   q = c ? q.eq("id", c) : q.eq("is_active", true).order("created_at", { ascending: false }).limit(1);
   q.maybeSingle().then(({ data }) => { if (data) $("compName").textContent = data.name; });

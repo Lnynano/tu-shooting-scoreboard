@@ -1,4 +1,3 @@
-/* Staff page: login, staff check, competitions, athletes, score entry, import, CSV. */
 (function () {
   "use strict";
   const sb = TU.sb, S = Scoring, esc = Render.esc, L = I18n.L;
@@ -11,15 +10,13 @@
   const SF = { q: "", relay: "" };
 
   let comps = [], W = null, userId = null, appRunning = false;
-  // Edits are sent as small patches (only what changed) so two staff never overwrite each other's entries.
-  // pending: not yet sent (also persisted to localStorage per competition); sending: currently in flight.
+
   const pending = new Map(), sending = new Map(), timers = new Map(), chains = new Map();
   const qKey = () => (UI.comp ? QKEY + UI.comp : "");
   const persistPending = () => { const k = qKey(); if (k) Patch.saveQueue(localStorage, k, pending); };
   const dirtyCount = () => new Set([...pending.keys(), ...sending.keys()]).size;
   let inflight = 0, lastOk = 0, errMsg = "";
 
-  /* ---------- helpers ---------- */
   const state = () => (W ? W.state : null);
   const comp = () => (state() && state().comp) || null;
   const isLocked = () => !!(comp() && comp().locked);
@@ -45,7 +42,6 @@
     box.querySelector('[data-a="n"]').onclick = () => { box.hidden = true; box.innerHTML = ""; };
   }
 
-  /* ---------- save status ---------- */
   function setSave() {
     const el = $("saveStatus");
     el.className = "save";
@@ -62,7 +58,7 @@
     } else el.textContent = "";
     $("retryBtn").hidden = !(errMsg && dirtyCount());
   }
-  // Wrap one write. Supabase returns {error}; RLS-denied updates return no error but no rows.
+
   async function run(fn) {
     inflight++; setSave();
     try {
@@ -77,12 +73,8 @@
   }
   window.addEventListener("beforeunload", (e) => { if (dirtyCount() || inflight) { e.preventDefault(); e.returnValue = ""; } });
 
-  /* ---------- athlete saves (debounced per athlete, patch-based) ---------- */
-  // save helpers (queue / requeue / overlay) are pure functions in js/patch.js
-  // Put not-yet-confirmed local edits on top of a row from the server (used for realtime updates and save results).
   const overlay = (row) => Patch.overlay(row, [sending.get(row.id), pending.get(row.id)]);
 
-  // part: {fields:{k:v}} | {shots:{i:v}} | {ser:{k:v}}
   function queueSave(id, part, delay = 400) {
     if (isLocked()) return;
     pending.set(id, Patch.queue(pending.get(id), part));
@@ -98,7 +90,7 @@
       const patch = pending.get(id);
       if (!patch) return;
       pending.delete(id); sending.set(id, patch);
-      // qualification edits -> patch_athlete, final shots / shoot-offs -> patch_final (each only when there is something to send)
+
       let res = {};
       if (Patch.hasQual(patch)) res = await run(() => sb.rpc("patch_athlete", { aid: id, fields: patch.fields, shot_patch: patch.shots, ser_patch: patch.ser }));
       if (res && Patch.hasFinal(patch)) res = await run(() => sb.rpc("patch_final", { aid: id, shot_patch: patch.fin, so_patch: patch.so }));
@@ -106,12 +98,12 @@
       if (!res) {
         if (/not found/i.test(errMsg)) { errMsg = L("นักกีฬานี้ถูกลบไปแล้วหรือไม่มีสิทธิ์แก้ไข", "This athlete was deleted or you have no permission"); persistPending(); return; }
         if (/locked/i.test(errMsg)) { errMsg = L("การแข่งขันนี้ถูกล็อกอยู่ — ปลดล็อกก่อนแก้ไข", "Competition is locked — unlock before editing"); persistPending(); return; }
-        pending.set(id, Patch.requeue(patch, pending.get(id))); // keep for retry; newer edits win
+        pending.set(id, Patch.requeue(patch, pending.get(id)));
         persistPending();
         return;
       }
       persistPending();
-      if (res.data && athletes().has(id)) athletes().set(id, overlay(res.data)); // also picks up other staff's edits
+      if (res.data && athletes().has(id)) athletes().set(id, overlay(res.data));
     }).finally(() => { if (chains.get(id) === p) chains.delete(id); setSave(); });
     chains.set(id, p);
     return p;
@@ -120,19 +112,16 @@
   $("retryBtn").onclick = () => { errMsg = ""; flushAll(); };
   window.addEventListener("online", () => { if (appRunning && pending.size) { errMsg = ""; flushAll(); } });
 
-  /* ---------- final (10m Air Pistol / Air Rifle) ---------- */
-  // Start list: top 8 from qualification, or picked by hand (a fun final without qualification). Starting freezes it
-  // (final_pos 1-8). Shots go through the save engine like qualification scores (patch_final).
   const F = Finals;
   const finCat = () => (UI.fcat === "M" || UI.fcat === "O" ? UI.fcat : "W");
-  // ticked boxes in the setup pickers live here, so a live redraw (poll, realtime, TH/EN) never unticks them
+
   const finPick = new Set(), finTie = new Set();
-  let finDraw = false;   // "draw start positions" box in the setup
+  let finDraw = false;
   function renderFinal() {
     const p = $("finalPanel");
     if (p.hidden) return;
     const c = comp();
-    // keep the cursor where it was when the panel is redrawn (live updates arrive while typing)
+
     const ae = document.activeElement, keep = ae && p.contains(ae) && ae.dataset ? (ae.dataset.fin || ae.dataset.so || "") : "";
     const head = (sub) => `<h2>${L("รอบชิงชนะเลิศ", "Final")} <small>${sub}</small></h2>`;
     if (!c) { p.innerHTML = head(""); return; }
@@ -148,7 +137,7 @@
 
     const st = F.standing(fins, mode), byId = new Map(st.rows.map((r) => [r.a.id, r]));
     const n = F.FINAL.shots, next = st.nextShot - 1;
-    let th1 = `<tr><th class="l" rowspan="2">#</th><th class="l" rowspan="2">${L("ชื่อ", "Name")}</th><th rowspan="2">${L("รวม", "Total")}</th><th class="l" rowspan="2">${L("ผล", "Result")}</th>`, th2 = "<tr>";   // total + result first: always visible
+    let th1 = `<tr><th class="l" rowspan="2">#</th><th class="l" rowspan="2">${L("ชื่อ", "Name")}</th><th rowspan="2">${L("รวม", "Total")}</th><th class="l" rowspan="2">${L("ผล", "Result")}</th>`, th2 = "<tr>";
     let shot = 0;
     for (const [i, size] of F.FINAL.series.entries()) { th1 += `<th colspan="${size}">S${i + 1}</th>`; shot += size; }
     th1 += `<th colspan="${n - shot}">${L("นัดเดี่ยว", "Single shots")}</th></tr>`;
@@ -174,7 +163,6 @@
     } else if (st.status === "done") status = `<div class="notice past">${L("รอบชิงจบแล้ว — โพเดียมและเกียรติบัตรใช้ผลรอบชิงนี้", "The final is finished — the podium and certificates use this result")}</div>`;
     else status = `<p class="meta">${L(`นัดถัดไป: ${st.nextShot} · ตกรอบหลังนัด ${F.elimPoints(fins.length).join(", ") || "—"} · Enter = ลงไปคนถัดไป`, `Next shot: ${st.nextShot} · eliminations after shots ${F.elimPoints(fins.length).join(", ") || "—"} · Enter = next athlete`)}</p>`;
 
-    // shot timer for the projector board: start the time that fits the next shot, or stop it (uses server clock)
     const tf = F.timerFor(st.nextShot, st.status === "shootoff"), tl = F.timerLeft(c.final_timer, TU.serverNow());
     const timerRow = st.status === "done" || lockedComp ? "" : `<div class="rowbtns ftimer">
       <button type="button" class="primary" data-fa="timer" data-label="${tf.label}" data-secs="${tf.secs}">⏱ ${L(`เริ่มจับเวลา ${tf.label === "SO" ? "ยิงตัดสิน" : tf.label.startsWith("S") ? "ชุด " + tf.label : "นัด " + tf.label} (${tf.secs} วิ)`, `Start timer: ${tf.label === "SO" ? "shoot-off" : tf.label.startsWith("S") ? "series " + tf.label : "shot " + tf.label} (${tf.secs}s)`)}</button>
@@ -188,7 +176,6 @@
     }
   }
 
-  // Not started yet: from qualification (top 8; staff pick when 8th place is an exact tie) or picked by hand.
   function finalSetupHTML(list, cat, key) {
     const sl = F.startList(list, cat, key), name = (id) => esc((athletes().get(id) || {}).name || "?");
     const max = F.FINAL.maxFinalists, room = max - sl.ids.length, total = sl.ids.length + sl.tie.length;
@@ -226,7 +213,7 @@
     if (W) await W.refresh();
     renderFinal();
   }
-  // one entry: update the row we show right away and queue the save (the redraw happens on change / Enter)
+
   function finalInput(el) {
     const key = el.dataset.fin || el.dataset.so, a = athletes().get(key.split(":")[0]);
     if (!a) return;
@@ -259,7 +246,7 @@
     const el = e2.target;
     if (e2.key !== "Enter" || !el.dataset || !el.dataset.fin) return;
     e2.preventDefault();
-    // everyone fires the same shot: Enter goes down the column, then to the top of the next column
+
     const i = +el.dataset.fin.split(":")[1], id = el.dataset.fin.split(":")[0];
     const order = [...$("finalPanel").querySelectorAll(`[data-fin$=":${i}"]:not(:disabled)`)].map((x) => x.dataset.fin.split(":")[0]);
     renderFinal();
@@ -301,7 +288,6 @@
     }
   });
 
-  /* ---------- auth ---------- */
   let deniedErr = null;
   function paintDenied() {
     $("deniedMsg").textContent = deniedErr ? L("ตรวจสอบสิทธิ์ไม่ได้: ", "Could not verify access: ") + deniedErr : L("บัญชีนี้ไม่มีสิทธิ์กรอกคะแนน", "This account is not allowed to enter scores");
@@ -319,7 +305,7 @@
   async function doLogout() { stopApp(); await sb.auth.signOut(); }
   async function logout() {
     try { await flushAll(); } catch (e) {}
-    const n = dirtyCount();                       // edits that still could not be saved
+    const n = dirtyCount();
     if (n) {
       confirmUI($("confirmBox"),
         L(`ยังมีการแก้ไขที่บันทึกไม่สำเร็จ ${n} นักกีฬา — ถ้าออกจากระบบตอนนี้จะหายไป`, `${n} athlete(s) have unsaved edits — logging out now will lose them`),
@@ -333,7 +319,7 @@
 
   async function route(session) {
     if (!session) { userId = null; stopApp(); view("authView"); return; }
-    if (appRunning && session.user.id === userId) return; // token refresh
+    if (appRunning && session.user.id === userId) return;
     userId = session.user.id;
     $("userEmail").textContent = session.user.email || "";
     view("loadingView");
@@ -349,10 +335,9 @@
     view("appView");
     startApp();
   }
-  // Do not await supabase calls inside this callback (auth lock); defer.
+
   sb.auth.onAuthStateChange((evt, session) => { setTimeout(() => route(session), 0); });
 
-  /* ---------- app lifecycle ---------- */
   let compPoll = null;
   async function loadComps() {
     try { comps = await TU.listCompetitions(); renderCompSel(); } catch (e) { showNotice(L("โหลดรายการแข่งขันไม่ได้: ", "Could not load competitions: ") + e.message); }
@@ -378,7 +363,7 @@
     pending.clear(); sending.clear();
     UI.comp = id; UI.sel = null; saveUI();
     SF.q = ""; SF.relay = ""; $("staffQ").value = "";
-    // Restore any offline edits queued for this competition before a tab reload
+
     const saved = Patch.loadQueue(localStorage, qKey());
     for (const [aid, p] of saved.entries()) pending.set(aid, p);
     let restoredFlushed = false;
@@ -402,7 +387,6 @@
     renderFinal();
   }
 
-  /* ---------- competitions ---------- */
   function renderCompSel() {
     const sel = $("compSel");
     sel.innerHTML = comps.length
@@ -451,7 +435,7 @@
     nameTimer = setTimeout(() => { if (v) patchComp({ name: v }); }, 400);
     if (comp() && v) { comp().name = v; $("subline").textContent = `${v} · ${Render.evName(evKey())}`; renderCompSel(); }
   });
-  // "Now shooting": pick the relay that is on the line; the public page and the board highlight it
+
   function drawNowSel(c) {
     const sel = $("nowSel"), cur = c.current_relay || "";
     const relays = [...new Set([...athletes().values()].map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -461,7 +445,7 @@
     sel.value = cur;
   }
   $("nowSel").addEventListener("change", () => { patchComp({ current_relay: $("nowSel").value }); renderBoard(); });
-  // Podium: the projector board switches to the top 3 of each category (award ceremony); untick to go back to the table
+
   $("podiumChk").addEventListener("change", () => patchComp({ show_podium: $("podiumChk").checked }));
   $("partialTeamChk").addEventListener("change", () => { patchComp({ allow_partial_team: $("partialTeamChk").checked }); renderBoard(); });
   $("lockBtn").onclick = async () => {
@@ -531,7 +515,6 @@
     } else apply();
   });
 
-  /* ---------- board ---------- */
   function drawStaffRelays(list) {
     const relays = [...new Set(list.map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     if (SF.relay && !relays.includes(SF.relay)) relays.push(SF.relay);
@@ -570,7 +553,6 @@
   $("tbody").addEventListener("click", (c) => { const tr = c.target.closest("tr[data-id]"); if (tr) select(tr.dataset.id); });
   $("tbody").addEventListener("keydown", (k) => { if (k.key === "Enter") { const tr = k.target.closest("tr[data-id]"); if (tr) select(tr.dataset.id); } });
 
-  /* ---------- score card ---------- */
   const card = $("card");
   function renderCard() {
     const e = ev(), a = athletes().get(UI.sel), n = S.nSer(evKey()), locked = isLocked(), dis = locked ? " disabled" : "";
@@ -711,16 +693,14 @@
     if (c.target.closest("#kpBtn")) { UI.keypad = !kpOn(); saveUI(); renderCard(); }
   });
 
-  /* ---------- on-screen keypad (phones / tablets) ---------- */
-  // Pistol: one tap per shot (0-10, X). Rifle: whole number, then tenths. Series totals: digits - x . and Next.
   const coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
   function kpOn() { return UI.keypad === true || (UI.keypad == null && (coarse || window.innerWidth <= 700)); }
-  let kpWhole = null, lastIn = null, freshId = null; // freshId: box just selected, so the first key REPLACES its old value
+  let kpWhole = null, lastIn = null, freshId = null;
   const inputs = () => [...card.querySelectorAll(UI.entry === "shot" ? ".shots input" : ".serin")];
   function kpTarget() {
     const all = inputs();
     const ae = document.activeElement;
-    let el = all.includes(ae) ? ae : lastIn && $(lastIn);   // the box that has focus wins
+    let el = all.includes(ae) ? ae : lastIn && $(lastIn);
     if (!el || !card.contains(el) || !all.includes(el)) el = all.find((i) => !i.value) || all[0] || null;
     return el;
   }
@@ -738,7 +718,7 @@
     if (!t) { kp.hidden = true; kp.innerHTML = ""; return; }
     const e = ev(), isShot = t.dataset.i !== undefined, btn = (cls, k, label, extra = "") => `<button type="button" class="kp ${cls}" data-kp="${k}"${extra}>${label}</button>`;
     let keys = "", head = `${esc(t.getAttribute("aria-label") || "")}`;
-    // phone-dial layout: 1 2 3 / 4 5 6 / 7 8 9 / 0 under the 8, extra keys in the 4th column
+
     const sp = "<span></span>", back = btn("kp-w", "back", "⌫", ' aria-label="Backspace"');
     const dial = (key, label, col4) => ["123", "456", "789"].map((r, i) => [...r].map((d) => btn("", key(d), label(d))).join("") + (col4[i] || sp)).join("");
     if (isShot && e.mode === "int") {
@@ -763,7 +743,7 @@
     el.value = val; kpWhole = null;
     if (commitShot(el)) { const nx = nextOf(el); if (nx) { lastIn = nx.id; nx.focus(); } else lastIn = null; renderKeypad(); }
   }
-  $("keypad").addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); }); // keep focus where it is
+  $("keypad").addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
   $("keypad").addEventListener("click", (c) => {
     const b = c.target.closest("[data-kp]");
     const el = kpTarget();
@@ -780,7 +760,7 @@
       else kpCommitShot(el, k);
       return;
     }
-    // series total box
+
     if (k === "next") { if (commitSer(el)) { const nx = nextOf(el); if (nx) { lastIn = nx.id; nx.focus(); freshId = nx.id; } else { lastIn = null; el.blur(); } renderKeypad(); } }
     else if (k === "back") el.value = el.value.slice(0, -1);
     else { if (freshId === el.id) el.value = ""; el.value += k; }
@@ -788,7 +768,6 @@
   });
   window.addEventListener("resize", () => { if (UI.sel && UI.keypad == null) renderCard(); });
 
-  /* ---------- add athlete ---------- */
   $("addForm").addEventListener("submit", async (f) => {
     f.preventDefault();
     const c = comp(), name = $("newName").value.trim();
@@ -801,7 +780,6 @@
     renderTabs(); select(res.data.id);
   });
 
-  /* ---------- import ---------- */
   $("importBtn").onclick = () => {
     const p = $("importPanel");
     p.hidden = !p.hidden; if (p.hidden) return;
@@ -846,11 +824,10 @@ Somchai Yingtrong\tTU\tM\t1\t4</pre>
     };
   };
 
-  /* ---------- change history ---------- */
   let histRows = [], histOnly = false, histTimer = null;
   const hv = (x) => (x === "" || x == null ? "—" : x);
   const fieldLabel = (f) => ({ name: L("ชื่อ", "Name"), uni: L("สังกัด", "Team"), cat: L("ประเภท", "Category"), relay: L("ผลัด", "Relay"), lane: L("ลู่", "Lane"), status: L("สถานะ", "Status"), penalty: L("หักคะแนนโทษ", "Penalty") }[f] || f);
-  // shoot-off history is stored as JSON text {"12": ["10.1", "9.8"]} -> "12: 10.1 / 9.8"
+
   function soText(t) {
     try { return Object.entries(JSON.parse(t || "{}")).map(([k, v]) => `${k}: ${v.filter(Boolean).join(" / ")}`).join(", "); } catch (e) { return t || ""; }
   }
@@ -920,7 +897,7 @@ Somchai Yingtrong\tTU\tM\t1\t4</pre>
       const fields = {}, shots = {}, ser = {}, fin = {};
       let n = 0, skipped = 0, manual = 0;
       for (const c of e.changes || []) {
-        if (c.f === "final_pos" || c.f === "final_so") { manual++; continue; }   // start list / shoot-off: change them in the Final panel
+        if (c.f === "final_pos" || c.f === "final_so") { manual++; continue; }
         const cur = c.f === "shots" ? (a.shots || [])[c.i] || "" : c.f === "ser" ? (a.ser || [])[c.i] || "" : c.f === "final_shots" ? (a.final_shots || [])[c.i] || "" : a[c.f] ?? "";
         const sameVal = c.f === "penalty" ? Number(cur) === Number(c.new) : String(cur) === String(c.new ?? "");
         if (!sameVal) { skipped++; continue; }
@@ -951,21 +928,18 @@ Somchai Yingtrong\tTU\tM\t1\t4</pre>
     loadHistory();
   });
 
-  /* ---------- printable sheet ---------- */
   $("qrBtn").onclick = () => { const c = comp(); window.open("qr.html" + (c ? "?c=" + encodeURIComponent(c.id) : ""), "_blank", "noopener"); };
   $("printBtn2").onclick = () => { const c = comp(); if (c) window.open("print.html?c=" + encodeURIComponent(c.id), "_blank", "noopener"); };
   $("certBtn").onclick = () => { const c = comp(); if (c) window.open("certificate.html?c=" + encodeURIComponent(c.id), "_blank", "noopener"); };
 
-  /* ---------- Excel (.xlsx) ---------- */
   $("xlsxBtn").onclick = () => {
     const c = comp(); if (!c) return;
     try { Xlsx.download(c, [...athletes().values()], { L }); } catch (e) { showNotice(L("สร้างไฟล์ Excel ไม่สำเร็จ: ", "Could not create the Excel file: ") + e.message); }
   };
 
-  /* ---------- CSV ---------- */
   $("copyBtn").onclick = async () => {
     const c = comp(); if (!c) return;
-    // final results first (they decide the medals), then qualification and teams
+
     const list = [...athletes().values()], rows = S.resultRows(list, c.event, c.team_size, c.name, { allowPartial: !!c.allow_partial_team });
     const csv = S.rowsToTSV([rows[0], ...Finals.finalRows(c, list), ...rows.slice(1)]);
     try {

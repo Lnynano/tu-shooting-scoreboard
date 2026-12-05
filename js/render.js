@@ -1,4 +1,3 @@
-/* Board table rendering shared by index.html, board.html and staff.html. Needs js/i18n.js + js/scoring.js. */
 (function () {
   "use strict";
   const S = window.Scoring, L = window.I18n.L;
@@ -10,11 +9,9 @@
     return S.fmtT(st.t, mode) + (mode === "int" || st.x ? `<span class="x">-${st.x}x</span>` : "");
   }
 
-  // individual tabs count athletes, team tabs count teams (same grouping as the team table)
   const tabCounts = (athletes) => S.TABS.map(([cat, kind]) =>
     kind === "ind" ? athletes.filter((a) => (a.cat || "W") === cat).length : S.teams(athletes, cat, "ap60", 3).length);
 
-  // Open tabs (indices 4, 5) are hidden on public pages when empty, unless opts.showAll is true (staff).
   function tabsHTML(tab, athletes, opts) {
     const counts = tabCounts(athletes), showAll = !!(opts && opts.showAll);
     const showOpen = showAll || counts[4] > 0 || tab >= 4;
@@ -24,7 +21,6 @@
     }).join("");
   }
 
-  // Podium for one tab: top 3 (ties share a step), laid out 2 - 1 - 3. Only athletes / teams with a score.
   function podiumHTML(opts) {
     const { athletes, event, teamSize, tab, allowPartial } = opts;
     const e = S.ev(event), [cat, kind, th, en] = S.TABS[tab] || S.TABS[0];
@@ -41,8 +37,6 @@
     return { title, info, html: `<div class="podium">${[2, 1, 3].map(col).join("")}</div>` };
   }
 
-  // Certificates for every medal winner (one A4 page each; a team gets one page per counted member).
-  // opts: { date: "5 พฤศจิกายน 2569" (already formatted), signer, signerTitle }
   const MEDAL = { 1: ["เหรียญทอง", "Gold Medal", "อันดับที่ 1", "1st place"], 2: ["เหรียญเงิน", "Silver Medal", "อันดับที่ 2", "2nd place"], 3: ["เหรียญทองแดง", "Bronze Medal", "อันดับที่ 3", "3rd place"] };
   function certificatesHTML(comp, athletes, opts) {
     const o = opts || {}, e = S.ev(comp.event), m = window.Finals.medals(comp, athletes);
@@ -76,8 +70,6 @@
     return { count: pages.length, html: pages.join("\n") };
   }
 
-  // Next tab in direction step (+1 / -1), skipping tabs with nothing in them (e.g. no women entered).
-  // When every tab is empty it simply moves one step.
   function nextTab(tab, step, counts) {
     const n = counts.length;
     for (let k = 1; k <= n; k++) { const i = (((tab + step * k) % n) + n) % n; if (counts[i] > 0) return i; }
@@ -86,7 +78,6 @@
 
   const noActiveHTML = () => `<tr><td colspan="20" class="empty">${L("ยังไม่มีการแข่งขันที่เปิดแสดงอยู่", "No active competition")}</td></tr>`;
 
-  // Filtering happens AFTER ranking, so a filtered list still shows each athlete's real rank.
   const norm = (s) => String(s || "").normalize("NFC").toLowerCase().trim();
   const hasFilter = (f) => !!(f && (norm(f.q) || f.relay));
   function matchAth(a, f) {
@@ -99,11 +90,6 @@
     return t.mem.some((r) => matchAth(r.a, { relay: f.relay, q: uniOk ? "" : f.q }));
   }
 
-  /* opts: {athletes[], event, teamSize, tab, selectedId, clickable, loading, emptyHint, filter:{q,relay}}
-     returns {title, info, thead, tbody} (HTML strings) */
-  /* Final view of an individual tab (same shape as boardHTML), or null when that category has no final.
-     Rows: those still shooting by total, then by final place. Medal rows are styled by place, never by "out"
-     (the silver medallist is "out" of the gold match but must not look eliminated). */
   function finalHTML(opts) {
     const { athletes, event, tab } = opts, [cat, kind, th, en] = S.TABS[tab], F = window.Finals;
     if (kind !== "ind" || !F || !F.hasFinal(event)) return null;
@@ -130,7 +116,7 @@
   }
 
   function boardHTML(opts) {
-    if (opts.showFinal && !opts.loading) { const fh = finalHTML(opts); if (fh) return { ...fh, page: 0, pages: 1 }; }   // staff switched the final view on
+    if (opts.showFinal && !opts.loading) { const fh = finalHTML(opts); if (fh) return { ...fh, page: 0, pages: 1 }; }
     const { athletes, event, teamSize, tab, allowPartial, pageSize } = opts;
     const e = S.ev(event), n = S.nSer(event), [cat, kind, th, en] = S.TABS[tab] || S.TABS[0];
     const cols = n + 7, f = hasFilter(opts.filter) ? opts.filter : null;
@@ -159,7 +145,7 @@
     } else if (kind === "ind") {
       const all = S.ranked(athletes, cat, event), list = f ? all.filter((r) => matchAth(r.a, f)) : all;
       count = { shown: list.length, total: all.length };
-      // Top-8 qualification cutline for events with finals (unfiltered, >8 ranked)
+
       let cutRank = 0, cutId = null;
       if (!f && !opts.hideCutline && window.Finals && window.Finals.hasFinal(event)) {
         const maxF = window.Finals.FINAL.maxFinalists;
@@ -221,7 +207,6 @@
     };
   }
 
-  /* Paint into {title, info, thead, tbody} elements. */
   function paint(els, opts) {
     const h = boardHTML(opts);
     if (els.title) els.title.textContent = h.title;
@@ -246,7 +231,6 @@
     return `${comp.name} · ${evName(comp.event)}`;
   }
 
-  /* Athlete detail card: rank, totals, per-series totals; shot-by-shot only for series entered per shot. */
   function detailHTML(a, athletes, event) {
     const e = S.ev(event), n = S.nSer(event), st = S.stats(a, event), cat = a.cat || "W";
     const me = S.ranked(athletes, cat, event).find((r) => r.a.id === a.id);
@@ -288,7 +272,6 @@
       ${penNote}<div class="dseries-box">${series}</div>${extra}`;
   }
 
-  // "Updated 14:32:05" = time of the latest score change (newest updated_at); adds the date if it is not today.
   function updatedText(athletes) {
     let t = 0;
     for (const a of athletes) { const v = Date.parse(a.updated_at); if (v > t) t = v; }
@@ -300,10 +283,8 @@
     return L("อัปเดตล่าสุด ", "Updated ") + day + time;
   }
 
-  // "Now shooting: Relay 2" (empty when no relay is marked)
   const nowText = (comp) => (comp && comp.current_relay ? L("● กำลังยิง: ผลัด ", "● Now shooting: Relay ") + comp.current_relay : "");
 
-  /* Summary strip for the public page: athletes, finished, teams, leader (for the selected tab's category). */
   function statsHTML(athletes, event, tab) {
     const e = S.ev(event), [cat] = S.TABS[tab] || S.TABS[0];
     const all = S.ranked(athletes, cat, event);

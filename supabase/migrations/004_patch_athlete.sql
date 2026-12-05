@@ -1,9 +1,3 @@
--- Safe concurrent edits: change only the fields / shots / series that were edited, in one locked step,
--- so two staff editing different parts of the same athlete cannot overwrite each other.
---   fields     : {"name":"..","uni":"..","cat":"W","relay":"..","lane":".."}   (only keys present are changed)
---   shot_patch : {"10":"X","11":"9"}  index (0-based) -> value
---   ser_patch  : {"0":"91-3x"}        index (0-based) -> value
--- SECURITY INVOKER: row level security still limits this to staff.
 create or replace function public.patch_athlete(
   aid uuid,
   fields jsonb default '{}'::jsonb,

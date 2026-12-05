@@ -1,11 +1,3 @@
--- Competition polish:
---   1. Open category ('O') alongside 'W' and 'M'
---   2. Athlete status (DNS / DNF / DSQ) and rule penalty deduction (0..100, step 0.1)
---   3. Competition lock (blocks edits/deletes when official; allows unlock, is_active, show_podium)
---   4. Team rule switch: allow_partial_team (default false = full team required per ISSF)
---   5. Server-clock final timer RPCs (server_time, start_final_timer) so projector and tablet stay in sync
-
--- 1. Expand athletes.cat to allow 'O' (Open / Mixed)
 do $$
 declare
   cname text;
@@ -24,17 +16,14 @@ end $$;
 alter table public.athletes
   add constraint athletes_cat_check check (cat in ('W', 'M', 'O'));
 
--- 2. Athlete status + penalty deduction
 alter table public.athletes
   add column if not exists status text not null default '' check (status in ('', 'DNS', 'DNF', 'DSQ')),
   add column if not exists penalty numeric(5,1) not null default 0 check (penalty >= 0 and penalty <= 100);
 
--- 3. Competition lock + partial-team toggle
 alter table public.competitions
   add column if not exists locked boolean not null default false,
   add column if not exists allow_partial_team boolean not null default false;
 
--- Helper: true when the competition exists and is not locked
 create or replace function public.comp_unlocked(cid uuid)
 returns boolean
 language sql
@@ -47,7 +36,6 @@ $$;
 revoke all on function public.comp_unlocked(uuid) from public, anon;
 grant execute on function public.comp_unlocked(uuid) to authenticated;
 
--- Guard locked competitions against accidental edits (still allows unlocking, setting is_active, or toggling show_podium)
 create or replace function public.guard_locked_competition()
 returns trigger
 language plpgsql
@@ -76,7 +64,6 @@ create trigger competitions_lock_guard
   before update on public.competitions
   for each row execute function public.guard_locked_competition();
 
--- Enforce lock in RLS for athlete writes and competition deletes
 drop policy if exists "staff delete competitions" on public.competitions;
 create policy "staff delete competitions" on public.competitions
   for delete to authenticated
@@ -98,7 +85,6 @@ create policy "staff delete athletes" on public.athletes
   for delete to authenticated
   using ((select public.is_staff()) and (select public.comp_unlocked(competition_id)));
 
--- 4. Update patch_athlete to support status & penalty and report locked competitions clearly
 create or replace function public.patch_athlete(
   aid uuid,
   fields jsonb default '{}'::jsonb,
@@ -161,7 +147,6 @@ $$;
 revoke all on function public.patch_athlete(uuid, jsonb, jsonb, jsonb) from public, anon;
 grant execute on function public.patch_athlete(uuid, jsonb, jsonb, jsonb) to authenticated;
 
--- Also report locked clearly from patch_final
 create or replace function public.patch_final(
   aid uuid,
   shot_patch jsonb default '{}'::jsonb,
@@ -221,7 +206,6 @@ $$;
 revoke all on function public.patch_final(uuid, jsonb, jsonb) from public, anon;
 grant execute on function public.patch_final(uuid, jsonb, jsonb) to authenticated;
 
--- 5. Update change history trigger to record status & penalty too
 create or replace function public.log_athlete_change()
 returns trigger
 language plpgsql
@@ -302,7 +286,6 @@ end;
 $$;
 revoke all on function public.log_athlete_change() from public, anon, authenticated;
 
--- 6. Server-clock final timer RPCs
 create or replace function public.server_time()
 returns timestamptz
 language sql

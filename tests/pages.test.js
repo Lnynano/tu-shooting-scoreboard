@@ -1,6 +1,3 @@
-// Run: node tests/pages.test.js
-// Script order guard: render.js uses Scoring and Finals at call time, so every page that loads render.js must
-// load scoring.js and finals.js before it. A missing <script> only breaks that one page, so check them all.
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");

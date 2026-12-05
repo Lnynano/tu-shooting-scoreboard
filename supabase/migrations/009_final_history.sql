@@ -1,5 +1,3 @@
--- Change history also records the final (008): start position, each final shot, and shoot-off shots.
--- Same trigger function as 005 with the final columns added; nothing else changes.
 create or replace function public.log_athlete_change()
 returns trigger
 language plpgsql
@@ -52,7 +50,6 @@ begin
     end if;
   end loop;
 
-  -- final (008): start position, final shots, shoot-off shots
   ov := old.final_pos::text;
   nv := new.final_pos::text;
   if ov is distinct from nv then

@@ -1,15 +1,11 @@
-/* Minimal .xlsx writer (no dependencies): builds a real Excel workbook in the browser.
-   An .xlsx file is a ZIP of XML parts; we write the ZIP "stored" (no compression), which every Excel / Sheets / LibreOffice reads.
-   Cells are numbers or text; numbers stay numbers so organisers can sort and sum them. */
 (function (root) {
   "use strict";
 
-  /* ---------- ZIP (store) ---------- */
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
   const enc = new TextEncoder();
 
-  function zip(files) {                       // files: [{name, data: string|Uint8Array}]
+  function zip(files) {
     const now = new Date();
     const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
     const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
@@ -32,11 +28,9 @@
     return out;
   }
 
-  /* ---------- sheet XML ---------- */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
   function colName(i) { let s = ""; for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s; return s; }
 
-  // style ids (see styles.xml below): 0 normal, 1 header, 2 decimal 0.0, 3 bold, 4 title
   const S_HEAD = 1, S_DEC = 2, S_BOLD = 3, S_TITLE = 4;
   function sheetXml(sheet) {
     let rows = "";
@@ -69,7 +63,6 @@
 <cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
-  // sheets: [{name, header: bool, widths: [], rows: [[cell,...]]}]  ->  Uint8Array (.xlsx)
   function build(sheets) {
     const safe = (n, i) => { n = String(n).replace(/[\[\]:*?\/\\]/g, " ").trim().slice(0, 31) || "Sheet" + (i + 1); return n; };
     const names = []; sheets.forEach((s, i) => { let n = safe(s.name, i), k = 2; while (names.includes(n)) n = n.slice(0, 28) + " " + k++; names.push(n); });
@@ -84,12 +77,10 @@
     return zip(files);
   }
 
-  /* ---------- the results workbook ---------- */
-  // opts.L(th, en) picks the language (defaults to Thai); opts.now overrides the export time (for tests)
   function resultsWorkbook(comp, athletes, opts) {
     const S = root.Scoring, L = (opts && opts.L) || ((th) => th), now = (opts && opts.now) || new Date();
     const e = S.ev(comp.event), n = S.nSer(comp.event), T = S.resultTables(athletes, comp.event, comp.team_size, { allowPartial: !!comp.allow_partial_team });
-    // decimal events always show one decimal place, also for whole numbers (600.0, not 600)
+
     const sc = (v) => (e.mode === "dec" && typeof v === "number" ? { v, s: S_DEC } : v);
     const sheets = [];
     sheets.push({
@@ -111,7 +102,7 @@
       M: [L("บุคคลชาย", "Men"), L("ทีมชาย", "Men team")],
       O: [L("บุคคลทั่วไป", "Open"), L("ทีมทั่วไป", "Open team")]
     };
-    // final sheet for a category that has a final (place, shots 1-24, total); before its qualification sheet
+
     const Fn = root.Finals, finalNames = { W: L("รอบชิงหญิง", "Women final"), M: L("รอบชิงชาย", "Men final"), O: L("รอบชิงทั่วไป", "Open final") };
     const finalSheet = (cat) => {
       if (!Fn || !Fn.hasFinal(comp.event)) return null;
