@@ -123,12 +123,7 @@
   }
 
   function drawRelays(list) {
-    const relays = [...new Set(list.map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    if (F.relay && !relays.includes(F.relay)) relays.push(F.relay);
-    const sel = $("relaySel");
-    const html = `<option value="">${I18n.L("ทุกผลัด", "All relays")}</option>` + relays.map((r) => `<option value="${Render.esc(r)}">${I18n.L("ผลัด ", "Relay ")}${Render.esc(r)}</option>`).join("");
-    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
-    sel.value = F.relay;
+    const relays = Render.fillRelays($("relaySel"), list, F.relay, I18n.L("ทุกผลัด", "All relays"));
     $("relayWrap").hidden = relays.length < 2 && !F.relay;
   }
   function syncUrl() {

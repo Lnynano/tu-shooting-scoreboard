@@ -9,8 +9,9 @@
     return S.fmtT(st.t, mode) + (mode === "int" || st.x ? `<span class="x">-${st.x}x</span>` : "");
   }
 
+  const countTeams = (athletes, cat) => new Set(athletes.filter((a) => (a.cat || "W") === cat).map((a) => S.teamKey(a.uni)).filter(Boolean)).size;
   const tabCounts = (athletes) => S.TABS.map(([cat, kind]) =>
-    kind === "ind" ? athletes.filter((a) => (a.cat || "W") === cat).length : S.teams(athletes, cat, "ap60", 3).length);
+    kind === "ind" ? athletes.filter((a) => (a.cat || "W") === cat).length : countTeams(athletes, cat));
 
   function tabsHTML(tab, athletes, opts) {
     const counts = tabCounts(athletes), showAll = !!(opts && opts.showAll);
@@ -290,7 +291,7 @@
     const all = S.ranked(athletes, cat, event);
     if (!all.length) return "";
     const done = all.filter((r) => r.st.count === e.shots && !S.isOutStatus(S.normStatus(r.a.status))).length;
-    const nTeams = S.teams(athletes, cat, event, 3).length;
+    const nTeams = countTeams(athletes, cat);
     const lead = all.find((r) => r.rank != null);
     const box = (v, th, en) => `<div class="stat"><b>${v}</b><span>${L(th, en)}</span></div>`;
     return box(all.length, "นักกีฬา", "Athletes")
@@ -299,6 +300,15 @@
       + (lead ? box(`${esc(lead.a.name)} · ${S.fmtT(lead.st.total, e.mode)}`, "อันดับ 1 ตอนนี้", "Leading now") : "");
   }
 
+  function fillRelays(sel, list, cur, emptyLabel) {
+    const relays = [...new Set(list.map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (cur && !relays.includes(cur)) relays.push(cur);
+    const html = `<option value="">${esc(emptyLabel)}</option>` + relays.map((r) => `<option value="${esc(r)}">${L("ผลัด ", "Relay ")}${esc(r)}</option>`).join("");
+    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+    sel.value = cur;
+    return relays;
+  }
+
   const getParam = (k) => new URLSearchParams(location.search).get(k);
-  window.Render = { esc, statsHTML, boardHTML, paint, tabsHTML, tabCounts, nextTab, podiumHTML, certificatesHTML, finalHTML, setLive, subline, getParam, evName, noActiveHTML, detailHTML, updatedText, nowText };
+  window.Render = { esc, statsHTML, boardHTML, paint, tabsHTML, tabCounts, nextTab, podiumHTML, certificatesHTML, finalHTML, setLive, subline, getParam, evName, noActiveHTML, detailHTML, updatedText, nowText, fillRelays };
 })();

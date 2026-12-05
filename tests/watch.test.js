@@ -15,9 +15,10 @@ function query(table) {
   return chain;
 }
 const channel = { on() { return channel; }, subscribe() { return channel; } };
+let rpcReply = async () => ({ data: null, error: null });
 global.window = global;
 global.TU_CONFIG = { url: "http://fake", key: "fake" };
-global.supabase = { createClient: () => ({ from: query, channel: () => channel, removeChannel() {} }) };
+global.supabase = { createClient: () => ({ from: query, rpc: (...a) => rpcReply(...a), channel: () => channel, removeChannel() {} }) };
 global.AthleteEvents = require("../js/athlete-events.js");
 global.setInterval = () => 0; global.clearInterval = () => {};
 require("../js/supabase.js");
@@ -64,5 +65,15 @@ const take = (table) => { const i = pending.findIndex((p) => p.q.table === table
   assert.notStrictEqual(st, "error");
   w2.stop();
 
-  console.log("OK — watch: newest refresh wins, stale replies ignored, broken ?c= id handled without a query");
+  const realNow = Date.now;
+  let now = 1000000;
+  Date.now = () => now;
+  rpcReply = async (fn) => { assert.strictEqual(fn, "server_time"); now += 40; return { data: new Date(1005020).toISOString(), error: null }; };
+  assert.strictEqual(await TU.syncClock(), 5000, "midpoint clock offset computed");
+  assert.strictEqual(TU.serverNow(), now + 5000, "serverNow adds offset");
+  rpcReply = async () => ({ data: null, error: { message: "offline" } });
+  assert.strictEqual(await TU.syncClock(), 5000, "error preserves last offset");
+  Date.now = realNow;
+
+  console.log("OK — watch + syncClock verified");
 })().catch((e) => { console.error(e); process.exit(1); });

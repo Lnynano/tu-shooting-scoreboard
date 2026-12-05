@@ -63,16 +63,13 @@
   let rows = null, error = "";
 
   async function load() {
-    const { data, error: err } = await TU.sb.from("competitions")
-      .select("id,name,event,team_size,is_active,created_at,athletes(updated_at)")
-      .order("created_at", { ascending: false });
+    const { data, error: err } = await TU.sb.rpc("competition_summaries");
     if (err) { error = err.message; rows = []; draw(); return; }
-    rows = data.map((c) => {
-      const times = (c.athletes || []).map((a) => Date.parse(a.updated_at)).filter(Boolean);
-      return { ...c, count: (c.athletes || []).length, last: times.length ? Math.max(...times) : Date.parse(c.created_at) };
-    })
-      .filter((c) => c.count > 0 || c.is_active)
-      .sort((a, b) => (b.is_active - a.is_active) || (b.last - a.last));
+    rows = (data || []).map((c) => ({
+      ...c,
+      count: Number(c.athlete_count) || 0,
+      last: Date.parse(c.last_score_at || c.created_at)
+    })).filter((c) => c.count > 0 || c.is_active);
     error = "";
     draw();
   }

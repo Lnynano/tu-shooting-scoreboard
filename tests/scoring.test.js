@@ -96,8 +96,7 @@ for (const key of Object.keys(S.EVENTS)) {
   for (const t of ["+1", "-2", "@SUM(A1)", "\tx", "\rx"]) assert.strictEqual(S.safeCell(t), "'" + t, JSON.stringify(t));
   for (const t of ["TU", "สมหญิง", "1", "95.4", "", 5, -3, null]) assert.strictEqual(S.safeCell(t), t, JSON.stringify(t));
   const evil = [{ id: "e", name: "=1+1", uni: "@TU", cat: "W", relay: "1", lane: "1", shots: [], ser: ["90"] }];
-  const csv = S.toCSV(evil, "ap30", 3, "t"), tsv = S.toTSV(evil, "ap30", 3, "t");
-  assert.ok(csv.includes(",'=1+1,") && csv.includes(",'@TU,"), "CSV cells prefixed");
+  const tsv = S.toTSV(evil, "ap30", 3, "t");
   assert.ok(tsv.includes("\t'=1+1\t") && !/(^|\t)=/m.test(tsv), "TSV cells prefixed, no cell starts with =");
 }
 

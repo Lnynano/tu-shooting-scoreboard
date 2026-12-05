@@ -167,6 +167,14 @@ assert.deepStrictEqual(R.tabCounts([{ cat: "M", uni: "TU" }, { cat: "M", uni: "K
   assert.strictEqual(p0.pages, 3); assert.strictEqual(p0.page, 0);
   assert.strictEqual((p0.tbody.match(/<tr /g) || []).length, 4);
   assert.strictEqual((p2.tbody.match(/<tr /g) || []).length, 2);
+
+  const sel = { dataset: {}, innerHTML: "", value: "" };
+  const relays = R.fillRelays(sel, [{ relay: "10" }, { relay: "2" }, { relay: "2" }, { relay: "" }], "3", "All");
+  assert.deepStrictEqual(relays, ["2", "10", "3"], "relays unique, numeric-sorted, current preserved");
+  assert.strictEqual(sel.value, "3");
+  const prevHtml = sel.innerHTML;
+  R.fillRelays(sel, [{ relay: "2" }, { relay: "10" }], "3", "All");
+  assert.strictEqual(sel.innerHTML, prevHtml, "identical option list skips rewrite");
 }
 
 console.log(`OK — render escaping verified (${checks} hostile-text renders, 6 payloads)`);

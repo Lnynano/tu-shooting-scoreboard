@@ -9,11 +9,20 @@
   const saveUI = () => { try { localStorage.setItem(UKEY, JSON.stringify(UI)); } catch (e) {} };
   const SF = { q: "", relay: "" };
 
-  let comps = [], W = null, userId = null, appRunning = false;
+  let comps = [], W = null, userId = null, appRunning = false, appGen = 0, compSeq = 0;
 
   const pending = new Map(), sending = new Map(), timers = new Map(), chains = new Map();
-  const qKey = () => (UI.comp ? QKEY + UI.comp : "");
-  const persistPending = () => { const k = qKey(); if (k) Patch.saveQueue(localStorage, k, pending); };
+  const qKey = (cid = UI.comp) => (cid ? QKEY + cid : "");
+  const persistPending = (cid = UI.comp) => { const k = qKey(cid); if (k) Patch.saveQueue(localStorage, k, pending); };
+  const clearTimers = () => { for (const t of timers.values()) clearTimeout(t); timers.clear(); };
+  function clearSavedQueues() {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(QKEY)) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
   const dirtyCount = () => new Set([...pending.keys(), ...sending.keys()]).size;
   let inflight = 0, lastOk = 0, errMsg = "";
 
@@ -85,30 +94,45 @@
   }
   function flush(id) {
     clearTimeout(timers.get(id));
+    timers.delete(id);
+    const cid = UI.comp, gen = appGen;
     const prev = chains.get(id) || Promise.resolve();
     const p = prev.then(async () => {
       const patch = pending.get(id);
-      if (!patch) return;
+      if (!patch || gen !== appGen) return;
       pending.delete(id); sending.set(id, patch);
 
       let res = {};
-      if (Patch.hasQual(patch)) res = await run(() => sb.rpc("patch_athlete", { aid: id, fields: patch.fields, shot_patch: patch.shots, ser_patch: patch.ser }));
+      if (Patch.hasQual(patch)) {
+        res = await run(() => sb.rpc("patch_athlete", { aid: id, fields: patch.fields, shot_patch: patch.shots, ser_patch: patch.ser }));
+        if (res) { patch.fields = {}; patch.shots = {}; patch.ser = {}; }
+      }
       if (res && Patch.hasFinal(patch)) res = await run(() => sb.rpc("patch_final", { aid: id, shot_patch: patch.fin, so_patch: patch.so }));
       sending.delete(id);
+      if (gen !== appGen) return;
+      const sameComp = UI.comp === cid;
       if (!res) {
-        if (/not found/i.test(errMsg)) { errMsg = L("นักกีฬานี้ถูกลบไปแล้วหรือไม่มีสิทธิ์แก้ไข", "This athlete was deleted or you have no permission"); persistPending(); return; }
-        if (/locked/i.test(errMsg)) { errMsg = L("การแข่งขันนี้ถูกล็อกอยู่ — ปลดล็อกก่อนแก้ไข", "Competition is locked — unlock before editing"); persistPending(); return; }
-        pending.set(id, Patch.requeue(patch, pending.get(id)));
-        persistPending();
+        if (/not found/i.test(errMsg)) { errMsg = L("นักกีฬานี้ถูกลบไปแล้วหรือไม่มีสิทธิ์แก้ไข", "This athlete was deleted or you have no permission"); }
+        else if (/locked/i.test(errMsg)) { errMsg = L("การแข่งขันนี้ถูกล็อกอยู่ — ปลดล็อกก่อนแก้ไข", "Competition is locked — unlock before editing"); }
+        else if (sameComp) { pending.set(id, Patch.requeue(patch, pending.get(id))); persistPending(cid); return; }
+        else if (cid) { const q = Patch.loadQueue(localStorage, qKey(cid)); q.set(id, Patch.requeue(patch, q.get(id))); Patch.saveQueue(localStorage, qKey(cid), q); return; }
+        if (sameComp) persistPending(cid);
+        else if (cid) { const q = Patch.loadQueue(localStorage, qKey(cid)); q.delete(id); Patch.saveQueue(localStorage, qKey(cid), q); }
         return;
       }
-      persistPending();
-      if (res.data && athletes().has(id)) athletes().set(id, overlay(res.data));
+      if (sameComp) {
+        persistPending(cid);
+        if (res.data && athletes().has(id)) athletes().set(id, overlay(res.data));
+      } else if (cid) {
+        const q = Patch.loadQueue(localStorage, qKey(cid));
+        q.delete(id);
+        Patch.saveQueue(localStorage, qKey(cid), q);
+      }
     }).finally(() => { if (chains.get(id) === p) chains.delete(id); setSave(); });
     chains.set(id, p);
     return p;
   }
-  const flushAll = () => Promise.all([...pending.keys()].map(flush));
+  const flushAll = () => Promise.all([...new Set([...pending.keys(), ...chains.keys()])].map((id) => (pending.has(id) ? flush(id) : chains.get(id))));
   $("retryBtn").onclick = () => { errMsg = ""; flushAll(); };
   window.addEventListener("online", () => { if (appRunning && pending.size) { errMsg = ""; flushAll(); } });
 
@@ -195,21 +219,25 @@
   }
 
   async function startFinal(ids) {
+    const c = comp(); if (!c) return;
     if (finDraw) ids = F.draw(ids);
+    const res = await run(() => sb.rpc("start_final", { cid: c.id, ids }));
+    if (!res) return;
     finPick.clear(); finTie.clear();
-    for (const [i, id] of ids.entries()) {
-      const res = await run(() => sb.from("athletes").update({ final_pos: i + 1, final_shots: [], final_so: {} }).eq("id", id).select("id"));
-      if (!res) return;
-    }
     if (W) await W.refresh();
     renderFinal();
   }
   async function cancelFinal(cat) {
-    for (const a of F.finalists([...athletes().values()], cat)) {
-      if (pending.has(a.id)) { pending.get(a.id).fin = {}; pending.get(a.id).so = {}; }
-      const res = await run(() => sb.from("athletes").update({ final_pos: null, final_shots: [], final_so: {} }).eq("id", a.id).select("id"));
-      if (!res) return;
+    const fins = F.finalists([...athletes().values()], cat);
+    if (!fins.length) return;
+    const ids = fins.map((a) => a.id);
+    const res = await run(() => sb.from("athletes").update({ final_pos: null, final_shots: [], final_so: {} }).in("id", ids).select("id"));
+    if (!res) return;
+    for (const id of ids) {
+      const p = pending.get(id);
+      if (p) { p.fin = {}; p.so = {}; if (!Patch.hasQual(p)) pending.delete(id); }
     }
+    persistPending();
     if (W) await W.refresh();
     renderFinal();
   }
@@ -302,7 +330,7 @@
       $("loginErr").textContent = /invalid/i.test(error.message) ? L("อีเมลหรือรหัสผ่านไม่ถูกต้อง", "Incorrect email or password") : L("เข้าสู่ระบบไม่ได้: ", "Could not sign in: ") + error.message;
     } else $("password").value = "";
   });
-  async function doLogout() { stopApp(); await sb.auth.signOut(); }
+  async function doLogout() { stopApp(); clearSavedQueues(); await sb.auth.signOut(); }
   async function logout() {
     try { await flushAll(); } catch (e) {}
     const n = dirtyCount();
@@ -352,14 +380,22 @@
   }
   function stopApp() {
     appRunning = false;
+    appGen++;
+    compSeq++;
     clearInterval(compPoll);
+    clearTimeout(nameTimer);
+    clearTimers();
     closeHistory();
     if (W) { W.stop(); W = null; }
-    comps = []; pending.clear(); sending.clear(); UI.sel = null;
+    comps = []; pending.clear(); sending.clear(); chains.clear(); UI.sel = null;
   }
-  function selectComp(id) {
+  async function selectComp(id) {
+    const my = ++compSeq;
+    if (UI.comp && UI.comp !== id) { try { await flushAll(); } catch (e) {} }
+    if (my !== compSeq || !appRunning) return;
     if (W) W.stop();
     closeHistory();
+    clearTimers();
     pending.clear(); sending.clear();
     UI.comp = id; UI.sel = null; saveUI();
     SF.q = ""; SF.relay = ""; $("staffQ").value = "";
@@ -425,7 +461,7 @@
   $("newCompBtn").onclick = async () => {
     const res = await run(() => sb.from("competitions").insert({}).select("*").single());
     if (!res) return;
-    comps.unshift(res.data); renderCompSel(); selectComp(res.data.id);
+    comps.unshift(res.data); renderCompSel(); await selectComp(res.data.id);
     $("compName").focus(); $("compName").select();
   };
   let nameTimer = null;
@@ -437,12 +473,7 @@
   });
 
   function drawNowSel(c) {
-    const sel = $("nowSel"), cur = c.current_relay || "";
-    const relays = [...new Set([...athletes().values()].map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    if (cur && !relays.includes(cur)) relays.push(cur);
-    const html = `<option value="">${L("— ไม่ระบุ —", "— none —")}</option>` + relays.map((r) => `<option value="${esc(r)}">${L("ผลัด ", "Relay ")}${esc(r)}</option>`).join("");
-    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
-    sel.value = cur;
+    Render.fillRelays($("nowSel"), [...athletes().values()], c.current_relay || "", L("— ไม่ระบุ —", "— none —"));
   }
   $("nowSel").addEventListener("change", () => { patchComp({ current_relay: $("nowSel").value }); renderBoard(); });
 
@@ -500,12 +531,14 @@
   $("event").addEventListener("change", () => {
     const c = comp(); if (!c) return;
     const nk = $("event").value, old = c.event, same = S.EVENTS[nk].mode === S.EVENTS[old].mode;
-    const has = [...athletes().values()].some((a) => (a.shots || []).some(Boolean) || (a.ser || []).some(Boolean));
+    const has = [...athletes().values()].some((a) => (a.shots || []).some(Boolean) || (a.ser || []).some(Boolean) || a.final_pos != null || (a.final_shots || []).some(Boolean) || Number(a.penalty));
     const apply = async () => {
       await patchComp({ event: nk });
       if (!same && has) {
-        for (const a of athletes().values()) { a.shots = []; a.ser = []; } pending.clear();
-        await run(() => sb.from("athletes").update({ shots: [], ser: [] }).eq("competition_id", c.id));
+        clearTimers();
+        for (const a of athletes().values()) { a.shots = []; a.ser = []; a.final_pos = null; a.final_shots = []; a.final_so = {}; a.penalty = 0; }
+        pending.clear(); sending.clear(); persistPending();
+        await run(() => sb.from("athletes").update({ shots: [], ser: [], final_pos: null, final_shots: [], final_so: {}, penalty: 0 }).eq("competition_id", c.id));
       }
       renderAll();
     };
@@ -516,12 +549,7 @@
   });
 
   function drawStaffRelays(list) {
-    const relays = [...new Set(list.map((a) => String(a.relay || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    if (SF.relay && !relays.includes(SF.relay)) relays.push(SF.relay);
-    const sel = $("staffRelay");
-    const html = `<option value="">${L("ทุกผลัด", "All relays")}</option>` + relays.map((r) => `<option value="${esc(r)}">${L("ผลัด ", "Relay ")}${esc(r)}</option>`).join("");
-    if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
-    sel.value = SF.relay;
+    const relays = Render.fillRelays($("staffRelay"), list, SF.relay, L("ทุกผลัด", "All relays"));
     $("staffRelayWrap").hidden = relays.length < 2 && !SF.relay;
   }
   let sqTimer = null;
@@ -736,7 +764,7 @@
         (dec ? btn("", ".", ".") : sp) + btn("", "0", "0") + btn("kp-n", "next", L("ถัดไป ▸", "Next ▸"), ' style="grid-column:span 2"');
     }
     kp.hidden = false;
-    kp.innerHTML = `<div class="kp-head">${head}</div><div class="kp-grid ${isShot && e.mode === "int" ? "kp-int" : isShot && kpWhole == null ? "kp-dec" : isShot ? "kp-ten" : "kp-ser"}">${keys}</div>`;
+    kp.innerHTML = `<div class="kp-head">${head}</div><div class="kp-grid">${keys}</div>`;
   }
 
   function kpCommitShot(el, val) {
