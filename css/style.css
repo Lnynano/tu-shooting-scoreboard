@@ -298,6 +298,18 @@ body.board header .lang-seg button{font-size:clamp(.8rem,1.1vw,1.3rem)}
 .fgrid td.next input{border-color:var(--accent);background:var(--accent-soft)}
 .fgrid input.bad{border-color:var(--accent);color:var(--accent);font-weight:700;background:var(--accent-soft)}
 .fgrid input:disabled{opacity:.35}
+/* panel header with Final / Qualification toggle */
+.panel-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.panel-head h2{margin:0}
+/* status pills, penalties, incomplete teams, top-8 Q cutline */
+.pill.q{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font-weight:700}
+.pill.st-dnf{background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold)}
+.pill.st-dns{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.pill.st-dsq{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+.pen{font-family:var(--mono);font-size:.75rem;color:var(--accent);margin-left:4px;font-weight:600}
+.tt.inc{color:var(--muted)}
+.inc-lbl{display:block;font-family:var(--body);font-size:.7rem;font-weight:500;color:var(--muted);letter-spacing:0}
+tbody tr.qcut td{border-bottom:2px dashed var(--accent)}
 .fgrid td.total{font-family:var(--mono);font-weight:700;font-size:1rem;padding:2px 8px}
 .fgrid td.res{font-size:.85rem;white-space:nowrap}
 .fgrid tr.out td.name,.fgrid tr.out td.total{color:var(--muted)}

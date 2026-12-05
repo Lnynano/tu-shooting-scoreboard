@@ -14,18 +14,22 @@
   const tabCounts = (athletes) => S.TABS.map(([cat, kind]) =>
     kind === "ind" ? athletes.filter((a) => (a.cat || "W") === cat).length : S.teams(athletes, cat, "ap60", 3).length);
 
-  function tabsHTML(tab, athletes) {
-    const counts = tabCounts(athletes);
-    return S.TABS.map(([, , th, en], i) =>
-      `<button type="button" data-t="${i}" aria-pressed="${tab === i}">${L(th, en)}<span class="c">${counts[i]}</span></button>`).join("");
+  // Open tabs (indices 4, 5) are hidden on public pages when empty, unless opts.showAll is true (staff).
+  function tabsHTML(tab, athletes, opts) {
+    const counts = tabCounts(athletes), showAll = !!(opts && opts.showAll);
+    const showOpen = showAll || counts[4] > 0 || tab >= 4;
+    return S.TABS.map(([cat, , th, en], i) => {
+      if (cat === "O" && !showOpen) return "";
+      return `<button type="button" data-t="${i}" aria-pressed="${tab === i}">${L(th, en)}<span class="c">${counts[i]}</span></button>`;
+    }).join("");
   }
 
   // Podium for one tab: top 3 (ties share a step), laid out 2 - 1 - 3. Only athletes / teams with a score.
   function podiumHTML(opts) {
-    const { athletes, event, teamSize, tab } = opts;
-    const e = S.ev(event), [cat, kind, th, en] = S.TABS[tab];
+    const { athletes, event, teamSize, tab, allowPartial } = opts;
+    const e = S.ev(event), [cat, kind, th, en] = S.TABS[tab] || S.TABS[0];
     const score = (t, x) => `${S.fmtT(t, e.mode)}${e.mode === "int" && x ? `<small>${x}x</small>` : ""}`;
-    const all = window.Finals.medals({ event, team_size: teamSize }, athletes), m = all[cat][kind];
+    const all = window.Finals.medals({ event, team_size: teamSize, allow_partial_team: !!allowPartial }, athletes), m = all[cat][kind];
     const items = kind === "ind"
       ? m.map((w) => ({ rank: w.place, name: w.name, sub: w.uni, score: score(w.total, w.x) }))
       : m.map((w) => ({ rank: w.place, name: w.uni, sub: w.members.join(" · "), score: score(w.total, w.x) }));
@@ -60,7 +64,11 @@
   <div class="csign"><span class="sline"></span><div>${o.signer ? `(${esc(o.signer)})` : "&nbsp;"}</div><div class="stitle">${esc(o.signerTitle || "")}</div></div>
 </div></section>`);
     };
-    for (const [cat, ind, team] of [["W", ["บุคคลหญิง", "Women"], ["ทีมหญิง", "Women team"]], ["M", ["บุคคลชาย", "Men"], ["ทีมชาย", "Men team"]]]) {
+    for (const [cat, ind, team] of [
+      ["W", ["บุคคลหญิง", "Women"], ["ทีมหญิง", "Women team"]],
+      ["M", ["บุคคลชาย", "Men"], ["ทีมชาย", "Men team"]],
+      ["O", ["บุคคลทั่วไป", "Open"], ["ทีมทั่วไป", "Open team"]]
+    ]) {
       for (const w of m[cat].ind) page(w.place, w.name, w.uni, L("ประเภท" + ind[0], ind[1]), (w.final ? L("คะแนนรอบชิง ", "Final score ") : L("คะแนน ", "Score ")) + score(w.total, w.x));
       for (const t of m[cat].team) for (const name of t.members)
         page(t.place, name, L("ทีม ", "Team ") + t.uni, L("ประเภท" + team[0], team[1]), L("คะแนนทีม ", "Team score ") + score(t.total, t.x));
@@ -122,21 +130,28 @@
   }
 
   function boardHTML(opts) {
-    if (opts.showFinal && !opts.loading) { const fh = finalHTML(opts); if (fh) return fh; }   // staff switched the final view on
-    const { athletes, event, teamSize, tab } = opts;
-    const e = S.ev(event), n = S.nSer(event), [cat, kind, th, en] = S.TABS[tab];
+    if (opts.showFinal && !opts.loading) { const fh = finalHTML(opts); if (fh) return { ...fh, page: 0, pages: 1 }; }   // staff switched the final view on
+    const { athletes, event, teamSize, tab, allowPartial, pageSize } = opts;
+    const e = S.ev(event), n = S.nSer(event), [cat, kind, th, en] = S.TABS[tab] || S.TABS[0];
     const cols = n + 7, f = hasFilter(opts.filter) ? opts.filter : null;
-    let count = { shown: 0, total: 0 };
+    let count = { shown: 0, total: 0 }, page = 0, pages = 1;
     let thead = `<tr><th class="l">#</th><th class="l c-relay">${L("ผลัด<small>Relay</small>", "Relay")}</th><th class="l c-lane">${L("ลู่<small>Lane</small>", "Lane")}</th><th class="l c-uni">${L("สังกัด<small>Univ.</small>", "Team")}</th><th class="l">${L("ชื่อ<small>Name</small>", "Name")}</th>`;
     for (let i = 1; i <= n; i++) thead += `<th class="c-ser">S${i}</th>`;
     thead += `<th>${L("รวม<small>Total</small>", "Total")}</th>${kind === "team" ? `<th>${L("ทีม<small>Team</small>", "Team")}</th>` : `<th>${L("นัด<small>Shots</small>", "Shots")}</th>`}</tr>`;
 
-    const row = (r, rankCell, extra, cls = "") => `<tr class="row ${opts.clickable ? "click " : ""}${cls} ${r.a.id === opts.selectedId ? "sel" : ""} ${opts.nowRelay && String(r.a.relay || "") === opts.nowRelay ? "now" : ""}" data-id="${esc(r.a.id)}"${opts.clickable ? ' tabindex="0"' : ""}>
+    const statusPill = (st) => !st ? "" : `<span class="pill st-${st.toLowerCase()}">${st}</span>`;
+    const row = (r, rankCell, extra, cls = "", qMark = false) => {
+      const st = S.normStatus(r.a.status), outSt = S.isOutStatus(st);
+      const pen = r.st.pen ? `<span class="pen" title="${L("หักคะแนนโทษ", "Penalty")}">-${S.fmtT(r.st.pen, e.mode)}</span>` : "";
+      const totalHtml = outSt ? statusPill(st)
+        : r.st.any ? S.fmtT(r.st.total, e.mode) + (e.mode === "int" || r.st.x ? `<span class="x">-${r.st.x}X</span>` : "") + pen : "–";
+      return `<tr class="row ${opts.clickable ? "click " : ""}${outSt ? "out " : ""}${cls} ${r.a.id === opts.selectedId ? "sel" : ""} ${opts.nowRelay && String(r.a.relay || "") === opts.nowRelay ? "now" : ""}" data-id="${esc(r.a.id)}"${opts.clickable ? ' tabindex="0"' : ""}>
       <td class="rank">${rankCell}</td><td class="l c-relay">${esc(r.a.relay || "")}</td><td class="l c-lane">${esc(r.a.lane || "")}</td>
       <td class="uni c-uni">${esc(r.a.uni || "")}</td>
-      <td class="name">${esc(r.a.name)}${r.st.count === e.shots ? `<span class="pill done">${L("ครบ", "Done")}</span>` : ""}${r.a.uni ? `<span class="name-uni">${esc(r.a.uni)}</span>` : ""}</td>
+      <td class="name">${esc(r.a.name)}${qMark ? `<span class="pill q">Q</span>` : ""}${st === "DNF" ? statusPill(st) : ""}${!st && r.st.count === e.shots ? `<span class="pill done">${L("ครบ", "Done")}</span>` : ""}${r.a.uni ? `<span class="name-uni">${esc(r.a.uni)}</span>` : ""}</td>
       ${r.st.ser.map((s) => `<td class="ser">${serCell(s, e.mode)}</td>`).join("")}
-      <td class="total">${r.st.any ? S.fmtT(r.st.total, e.mode) + (e.mode === "int" || r.st.x ? `<span class="x">-${r.st.x}X</span>` : "") : "–"}</td>${extra}</tr>`;
+      <td class="total">${totalHtml}</td>${extra}</tr>`;
+    };
 
     let tbody;
     if (opts.loading) {
@@ -144,27 +159,65 @@
     } else if (kind === "ind") {
       const all = S.ranked(athletes, cat, event), list = f ? all.filter((r) => matchAth(r.a, f)) : all;
       count = { shown: list.length, total: all.length };
-      tbody = list.length
-        ? list.map((r) => row(r, r.st.any ? r.rank : "–", `<td>${r.st.count}/${e.shots}</td>`)).join("")
+      // Top-8 qualification cutline for events with finals (unfiltered, >8 ranked)
+      let cutRank = 0, cutId = null;
+      if (!f && !opts.hideCutline && window.Finals && window.Finals.hasFinal(event)) {
+        const maxF = window.Finals.FINAL.maxFinalists;
+        const rankedAll = all.filter((r) => r.rank != null);
+        if (rankedAll.length > maxF) {
+          cutRank = rankedAll[maxF - 1].rank;
+          const lastIn = rankedAll.filter((r) => r.rank <= cutRank).at(-1);
+          if (lastIn) cutId = lastIn.a.id;
+        }
+      }
+      let slice = list;
+      if (pageSize > 0 && list.length > pageSize) {
+        pages = Math.ceil(list.length / pageSize);
+        page = Math.max(0, Math.min(pages - 1, +opts.page || 0));
+        slice = list.slice(page * pageSize, (page + 1) * pageSize);
+      }
+      tbody = slice.length
+        ? slice.map((r) => {
+            const st = S.normStatus(r.a.status);
+            const rankCell = r.rank != null ? r.rank : S.isOutStatus(st) ? statusPill(st) : "–";
+            const qMark = !!(cutRank && r.rank != null && r.rank <= cutRank);
+            const cutCls = cutId && r.a.id === cutId ? "qcut" : "";
+            return row(r, rankCell, `<td>${r.st.count}/${e.shots}</td>`, cutCls, qMark);
+          }).join("")
         : `<tr><td colspan="${cols}" class="empty">${f && all.length ? L("ไม่พบนักกีฬาที่ตรงกับตัวกรอง", "No athletes match the filter") : L("ยังไม่มีนักกีฬาในประเภทนี้", "No athletes in this category yet")}${!f && opts.emptyHint ? "<br>" + opts.emptyHint : ""}</td></tr>`;
     } else {
-      const allT = S.teams(athletes, cat, event, teamSize), ts = f ? allT.filter((t) => matchTeam(t, f)) : allT;
+      const allT = S.teams(athletes, cat, event, teamSize, { allowPartial: !!allowPartial }), ts = f ? allT.filter((t) => matchTeam(t, f)) : allT;
       count = { shown: ts.length, total: allT.length };
-      tbody = ts.length
-        ? ts.map((t) => t.mem.map((r, i) => {
+      let sliceT = ts;
+      if (pageSize > 0 && ts.length) {
+        const chunks = [];
+        let cur = [], curRows = 0;
+        for (const t of ts) {
+          const rlen = Math.max(1, t.mem.length);
+          if (cur.length && curRows + rlen > pageSize) { chunks.push(cur); cur = []; curRows = 0; }
+          cur.push(t); curRows += rlen;
+        }
+        if (cur.length) chunks.push(cur);
+        pages = chunks.length;
+        page = Math.max(0, Math.min(pages - 1, +opts.page || 0));
+        sliceT = chunks[page] || [];
+      }
+      tbody = sliceT.length
+        ? sliceT.map((t) => t.mem.map((r, i) => {
             const inTeam = t.counted.includes(r);
+            const incLbl = t.incomplete && t.counted.length ? `<small class="inc-lbl">${L("ไม่ครบทีม", "Incomplete")}</small>` : "";
             const tt = i === 0
-              ? `<td class="tt">T.${S.fmtT(t.total, e.mode)}${e.mode === "int" ? `<span class="x">-${t.x}X</span>` : ""}</td>`
+              ? `<td class="tt${t.incomplete ? " inc" : ""}">${t.counted.length ? `T.${S.fmtT(t.total, e.mode)}${e.mode === "int" ? `<span class="x">-${t.x}X</span>` : ""}` : "–"}${incLbl}</td>`
               : "<td></td>";
-            return row(r, i === 0 ? (t.total ? t.rank : "–") : "", tt, (i === 0 ? "teamstart " : "") + (inTeam || !r.st.any ? "" : "out"));
+            return row(r, i === 0 ? (t.rank != null ? t.rank : "–") : "", tt, (i === 0 ? "teamstart " : "") + (t.incomplete || (!inTeam && r.st.any) ? "out" : ""));
           }).join("")).join("")
         : `<tr><td colspan="${cols}" class="empty">${f && allT.length ? L("ไม่พบทีมที่ตรงกับตัวกรอง", "No teams match the filter") : L("ยังไม่มีทีม — ระบุสังกัดให้นักกีฬา ระบบจะรวมทีมให้อัตโนมัติ", "No teams yet — give athletes a team/university and teams are formed automatically")}</td></tr>`;
     }
     const size = teamSize || 3;
     return {
       title: L(`${th} / ${en}`, en),
-      info: `${evName(event)} · ${e.mode === "dec" ? L("ทศนิยม", "decimal") : L("เต็มหน่วย + X", "integer + X")}${kind === "team" ? L(` · นับ ${size} คนที่ดีที่สุด`, ` · best ${size} count`) : ""}`,
-      thead, tbody, count
+      info: `${evName(event)} · ${e.mode === "dec" ? L("ทศนิยม", "decimal") : L("เต็มหน่วย + X", "integer + X")}${kind === "team" ? L(` · นับ ${size} คนที่ดีที่สุด${allowPartial ? "" : " (ต้องครบทีม)"}`, ` · best ${size} count${allowPartial ? "" : " (full team)"}`) : ""}`,
+      thead, tbody, count, page, pages
     };
   }
 
@@ -197,7 +250,8 @@
   function detailHTML(a, athletes, event) {
     const e = S.ev(event), n = S.nSer(event), st = S.stats(a, event), cat = a.cat || "W";
     const me = S.ranked(athletes, cat, event).find((r) => r.a.id === a.id);
-    const rank = me && me.st.any ? me.rank : "–";
+    const status = S.normStatus(a.status);
+    const rank = me && me.rank != null ? me.rank : status || "–";
     const fmt = (t) => S.fmtT(t, e.mode);
     let shotsSeen = 0, tens = 0, xs = 0, sum = 0, best = null;
     let series = "";
@@ -227,10 +281,11 @@
     } else if (st.any) {
       extra = `<p class="muted">${L("ผลของนักกีฬาคนนี้กรอกเป็นคะแนนรวมชุด จึงไม่มีรายละเอียดรายนัด", "This athlete's scores were entered as series totals, so there is no shot-by-shot detail.")}</p>`;
     }
-    return `<div class="dhead"><div class="drank">${rank}</div><div><div class="dname">${esc(a.name)}</div>
+    const penNote = st.pen ? `<p class="muted">${L("หักคะแนนโทษ", "Rule penalty")}: <b>-${fmt(st.pen)}</b> (${L("ก่อนหัก", "before deduction")} ${fmt(st.rawTotal)})</p>` : "";
+    return `<div class="dhead"><div class="drank">${rank}</div><div><div class="dname">${esc(a.name)}${status ? ` <span class="pill st-${status.toLowerCase()}">${status}</span>` : ""}</div>
       <div class="muted">${esc(a.uni || "")}${a.relay ? ` · ${L("ผลัด", "Relay")} ${esc(a.relay)}` : ""}${a.lane ? ` · ${L("ลู่", "Lane")} ${esc(a.lane)}` : ""}</div></div>
-      <div class="dtotal">${st.any ? fmt(st.total) : "–"}${st.any && (e.mode === "int" || st.x) ? `<span class="x">-${st.x}X</span>` : ""}<small>${st.count}/${e.shots} ${L("นัด", "shots")}</small></div></div>
-      <div class="dseries-box">${series}</div>${extra}`;
+      <div class="dtotal">${S.isOutStatus(status) ? status : st.any ? fmt(st.total) : "–"}${!S.isOutStatus(status) && st.any && (e.mode === "int" || st.x) ? `<span class="x">-${st.x}X</span>` : ""}<small>${st.count}/${e.shots} ${L("นัด", "shots")}</small></div></div>
+      ${penNote}<div class="dseries-box">${series}</div>${extra}`;
   }
 
   // "Updated 14:32:05" = time of the latest score change (newest updated_at); adds the date if it is not today.
@@ -250,12 +305,12 @@
 
   /* Summary strip for the public page: athletes, finished, teams, leader (for the selected tab's category). */
   function statsHTML(athletes, event, tab) {
-    const e = S.ev(event), [cat] = S.TABS[tab];
+    const e = S.ev(event), [cat] = S.TABS[tab] || S.TABS[0];
     const all = S.ranked(athletes, cat, event);
     if (!all.length) return "";
-    const done = all.filter((r) => r.st.count === e.shots).length;
+    const done = all.filter((r) => r.st.count === e.shots && !S.isOutStatus(S.normStatus(r.a.status))).length;
     const nTeams = S.teams(athletes, cat, event, 3).length;
-    const lead = all.find((r) => r.st.any);
+    const lead = all.find((r) => r.rank != null);
     const box = (v, th, en) => `<div class="stat"><b>${v}</b><span>${L(th, en)}</span></div>`;
     return box(all.length, "นักกีฬา", "Athletes")
       + box(`${done}/${all.length}`, "ยิงครบแล้ว", "Finished")

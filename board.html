@@ -77,7 +77,9 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const CYCLE_MS = (+Render.getParam("every") || 15) * 1000;
-  let tab = 0, paused = false, state = null, started = Date.now(), counts = [0, 0, 0, 0];   // counts: rows per tab, set in draw()
+  const ROWS_PARAM = +Render.getParam("rows") || 0;
+  const rowsPerPage = () => ROWS_PARAM > 0 ? ROWS_PARAM : Math.min(22, Math.max(8, Math.floor((window.innerHeight - 320) / 56)));
+  let tab = 0, page = 0, pages = 1, paused = false, state = null, started = Date.now(), counts = [0, 0, 0, 0, 0, 0];   // counts: rows per tab, set in draw()
 
   function draw() {
     const comp = state && state.comp;
@@ -88,22 +90,30 @@
     $("now").textContent = Render.nowText(comp); $("now").hidden = !$("now").textContent;
     counts = Render.tabCounts(list);
     $("tabs").innerHTML = Render.tabsHTML(tab, list);
-    Render.paint(
+    const podium = !!(comp && comp.show_podium);
+    const h = Render.paint(
       { title: $("boardTitle"), info: $("evInfo"), thead: $("thead"), tbody: $("tbody") },
-      { athletes: list, event: comp ? comp.event : "ap60", teamSize: comp ? comp.team_size : 3, nowRelay: comp ? comp.current_relay : "", showFinal: !!(comp && comp.show_final), tab, loading: !state || !state.loaded });
+      { athletes: list, event: comp ? comp.event : "ap60", teamSize: comp ? comp.team_size : 3, allowPartial: !!(comp && comp.allow_partial_team), nowRelay: comp ? comp.current_relay : "", showFinal: !!(comp && comp.show_final), tab, page: podium ? 0 : page, pageSize: podium ? 0 : rowsPerPage(), loading: !state || !state.loaded });
+    page = h.page || 0; pages = h.pages || 1;
+    if (!podium && pages > 1) $("evInfo").textContent += ` · ${I18n.L("หน้า", "Page")} ${page + 1}/${pages}`;
     if (state && state.loaded && !comp)
       $("tbody").innerHTML = Render.noActiveHTML();
     // award ceremony: staff ticked "Podium on projector" -> top 3 of this tab instead of the table
-    const podium = !!(comp && comp.show_podium);
     $("tableBox").hidden = podium; $("podium").hidden = !podium;
     if (podium) {
-      const p = Render.podiumHTML({ athletes: list, event: comp.event, teamSize: comp.team_size, tab });
+      const p = Render.podiumHTML({ athletes: list, event: comp.event, teamSize: comp.team_size, allowPartial: !!(comp && comp.allow_partial_team), tab });
       $("boardTitle").textContent = p.title; $("evInfo").textContent = p.info; $("podium").innerHTML = p.html;
+      page = 0; pages = 1;
     }
   }
-  function go(i) { tab = (i + 4) % 4; started = Date.now(); draw(); }
-  // auto-cycle and arrow keys skip empty tabs; clicking a tab still opens it
-  const step = (d) => go(Render.nextTab(tab, d, counts));
+  function go(i, p = 0) { tab = (i + counts.length) % counts.length; page = p; started = Date.now(); draw(); }
+  // auto-cycle and arrow keys paginate tall tables first, then skip empty tabs; clicking a tab opens page 1
+  function step(d) {
+    const podium = !!(state && state.comp && state.comp.show_podium);
+    if (!podium && d > 0 && page + 1 < pages) { page++; started = Date.now(); draw(); return; }
+    if (!podium && d < 0 && page > 0) { page--; started = Date.now(); draw(); return; }
+    go(Render.nextTab(tab, d, counts), 0);
+  }
   function setPaused(p) {
     paused = p;
     $("pauseBtn").setAttribute("aria-pressed", String(p));
@@ -122,14 +132,14 @@
   setInterval(() => {
     const el = Date.now() - started;
     $("bar").style.width = paused ? "100%" : Math.min(100, (el / CYCLE_MS) * 100) + "%";
-    // final timer running (final view on): stay on that category's final and count down
-    const comp = state && state.comp, t = comp && comp.show_final ? Finals.timerLeft(comp.final_timer, Date.now()) : null;
+    // final timer running (final view on): stay on that category's final and count down (using server clock offset)
+    const comp = state && state.comp, t = comp && comp.show_final ? Finals.timerLeft(comp.final_timer, TU.serverNow()) : null;
     $("ftimer").hidden = !t;
     if (t) {
       $("ftimerLbl").textContent = t.label === "SO" ? I18n.L("ยิงตัดสิน", "Shoot-off") : /^S\d/.test(t.label) ? I18n.L("ชุด ", "Series ") + t.label : I18n.L("นัด ", "Shot ") + t.label;
       $("ftimerClock").textContent = t.over ? I18n.L("หมดเวลา", "Time") : Finals.fmtClock(t.left);
       $("ftimer").classList.toggle("low", t.left <= 10);
-      const want = t.cat === "M" ? 2 : 0;
+      const want = t.cat === "O" ? 4 : t.cat === "M" ? 2 : 0;
       if (tab !== want) go(want);
       started = Date.now();
       return;
@@ -147,6 +157,8 @@
     if (live[0] === "live") $("liveText").textContent = "";
     $("liveBadge").classList.toggle("off", live[0] !== "live");
   };
+  TU.syncClock();
+  window.addEventListener("resize", () => draw());
   TU.watch({
     id: Render.getParam("c"),
     onChange: (s) => { state = s; draw(); },

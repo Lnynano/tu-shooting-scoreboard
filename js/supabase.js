@@ -117,5 +117,19 @@
     return data;
   }
 
-  window.TU = { sb, watch, listCompetitions, isId };
+  // Measure clock drift between this device and Postgres so the Finals countdown stays accurate across devices.
+  let clockOffsetMs = 0;
+  async function syncClock() {
+    try {
+      const t0 = Date.now();
+      const { data, error } = await sb.rpc("server_time");
+      if (error || !data) return clockOffsetMs;
+      const t1 = Date.now(), sv = Date.parse(data);
+      if (!isNaN(sv)) clockOffsetMs = sv - Math.round((t0 + t1) / 2);
+    } catch (e) {}
+    return clockOffsetMs;
+  }
+  const serverNow = () => Date.now() + clockOffsetMs;
+
+  window.TU = { sb, watch, listCompetitions, isId, syncClock, serverNow };
 })();

@@ -90,11 +90,11 @@ assert.strictEqual(F.stageOf(1), "S1"); assert.strictEqual(F.stageOf(10), "S2");
 // --- medals(): from qualification without a final; none while the final runs; from the final once it is done
 {
   const q = (id, uni, s, extra) => ({ id, name: id, uni, cat: "W", relay: "1", lane: id, shots: [], ser: [s, s, s], ...extra });
-  const comp = { event: "ar30", team_size: 2 };
+  const comp = { event: "ar30", team_size: 2, allow_partial_team: true };
   const list = [q("Q1", "TU", "100.0"), q("Q2", "KU", "99.0"), q("Q3", "TU", "98.0"), q("Q4", "CU", "97.0")];
   let m = F.medals(comp, list);
   assert.deepStrictEqual(m.W.ind.map((w) => w.name), ["Q1", "Q2", "Q3"], "no final: qualification order");
-  assert.deepStrictEqual(m.finalState, { W: null, M: null });
+  assert.deepStrictEqual(m.finalState, { W: null, M: null, O: null });
   // final started (Q1..Q4), only a few shots in -> no individual medals yet, team medals unchanged
   const started = list.map((a, i) => ({ ...a, final_pos: i + 1, final_shots: ["10.0"] }));
   m = F.medals(comp, started);
@@ -148,6 +148,21 @@ assert.strictEqual(F.stageOf(1), "S1"); assert.strictEqual(F.stageOf(10), "S2");
   assert.strictEqual(F.timerLeft(t, t0 - 60_000), null, "start far in the future (bad clock) is ignored");
   assert.strictEqual(F.timerLeft(null, t0), null); assert.strictEqual(F.timerLeft({ start: "x", secs: 50 }, t0), null);
   assert.strictEqual(F.fmtClock(250), "4:10"); assert.strictEqual(F.fmtClock(9), "0:09");
+  assert.strictEqual(F.timerLeft({ cat: "O", label: "S1", secs: 250, start: "2026-11-06T10:00:00Z" }, t0 + 1000).cat, "O", "Open category preserved on timer");
+}
+
+// --- Open final + DSQ excluded from start list
+{
+  const list = [
+    { id: "o1", name: "O1", uni: "TU", cat: "O", relay: "1", lane: "1", shots: [], ser: ["100.0"], status: "DSQ" },
+    { id: "o2", name: "O2", uni: "TU", cat: "O", relay: "1", lane: "2", shots: [], ser: ["99.0"], final_pos: 1, final_shots: Array(24).fill("10.5"), final_so: {} },
+    { id: "o3", name: "O3", uni: "KU", cat: "O", relay: "1", lane: "3", shots: [], ser: ["98.0"], final_pos: 2, final_shots: Array(24).fill("10.0"), final_so: {} }
+  ];
+  assert.deepStrictEqual(F.startList(list, "O", "ar30").ids, ["o2", "o3"], "DSQ athlete excluded from final start list");
+  const m = F.medals({ event: "ar30", team_size: 2 }, list);
+  assert.strictEqual(m.finalState.O, "done");
+  assert.deepStrictEqual(m.O.ind.map((w) => w.name), ["O2", "O3"]);
+  assert.ok(F.finalRows({ event: "ar30" }, list).some((r) => r[0] === "Open final"), "Open final exported in finalRows");
 }
 
 console.log("OK — finals: elimination order, shoot-offs, small fields, pistol whole numbers, start list");

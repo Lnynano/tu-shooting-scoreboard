@@ -91,11 +91,14 @@ assert.strictEqual(R.nowText(null), "");
   const a = (id, name, uni, s, cat = "W") => ({ id, name, uni, cat, relay: "1", lane: id, shots: [], ser: s });
   const list = [a("1", "Gold", "TU", ["98", "97", "96-5x"]), a("2", "Silver", "KU", ["97", "97", "96"]), a("3", "Bronze", "CU", ["95", "95", "95"]),
     a("5", "Mate", "TU", ["90", "90", "90"]), a("6", "Man", "TU", ["90", "90", "90"], "M")];
-  const r = R.certificatesHTML({ name: "Cup", event: "ap30", team_size: 2 }, list, { date: "5 Nov 2026", signer: "Chair", signerTitle: "President" });
+  const r = R.certificatesHTML({ name: "Cup", event: "ap30", team_size: 2, allow_partial_team: true }, list, { date: "5 Nov 2026", signer: "Chair", signerTitle: "President" });
   // women: 3 individual + team TU (2 counted) + KU + CU = 7; men: 1 individual + team TU = 2
   assert.strictEqual(r.count, 9);
   assert.strictEqual((r.html.match(/<section class="cert m1">/g) || []).length, 5, "gold: Gold + women team TU (Gold, Mate) + Man + men team TU (Man)");
   assert.ok(r.html.includes("291 (5x)") && r.html.includes("5 Nov 2026") && r.html.includes("(Chair)") && r.html.includes("President"));
+  // strict full team (allow_partial_team false): only TU women team (2 members) gets team certs; KU/CU/men-TU (1 each) excluded
+  const strictCerts = R.certificatesHTML({ name: "Cup", event: "ap30", team_size: 2 }, list, {});
+  assert.strictEqual(strictCerts.count, 6, "3 W ind + 2 W TU team + 1 M ind = 6");
   assert.strictEqual(R.certificatesHTML({ name: "Empty", event: "ap30", team_size: 3 }, [], {}).count, 0);
   for (const evil of EVIL) {
     const h = R.certificatesHTML({ name: evil, event: "ar30", team_size: 3 }, [a("e", evil, evil, ["100.0", "100.0", "100.0"])], { date: evil, signer: evil, signerTitle: evil }).html;
@@ -141,6 +144,43 @@ assert.strictEqual(R.nextTab(3, 1, [0, 0, 4, 2]), 2, "wraps past the empty women
 assert.strictEqual(R.nextTab(2, -1, [0, 0, 4, 2]), 3, "backwards also skips");
 assert.strictEqual(R.nextTab(2, 1, [0, 0, 4, 0]), 2, "only one tab has rows: stay on it");
 assert.strictEqual(R.nextTab(0, 1, [0, 0, 0, 0]), 1, "all empty: plain step");
-assert.deepStrictEqual(R.tabCounts([{ cat: "M", uni: "TU" }, { cat: "M", uni: "KU" }, { cat: "W", uni: "" }]), [1, 0, 2, 2], "counts athletes and teams per tab");
+assert.deepStrictEqual(R.tabCounts([{ cat: "M", uni: "TU" }, { cat: "M", uni: "KU" }, { cat: "W", uni: "" }]), [1, 0, 2, 2, 0, 0], "counts athletes and teams per tab (incl. Open)");
+
+// --- Open tabs hidden on public when empty, shown when Open athletes exist or showAll=true
+{
+  const wOnly = [{ id: "1", name: "A", uni: "TU", cat: "W", shots: [], ser: ["90"] }];
+  assert.ok(!R.tabsHTML(0, wOnly).includes('data-t="4"'), "Open tab hidden when no Open athletes");
+  assert.ok(R.tabsHTML(0, wOnly, { showAll: true }).includes('data-t="4"'), "Open tab shown on staff (showAll)");
+  const withO = [...wOnly, { id: "2", name: "B", uni: "TU", cat: "O", shots: [], ser: ["90"] }];
+  assert.ok(R.tabsHTML(0, withO).includes('data-t="4"'), "Open tab shown when Open athletes exist");
+}
+
+// --- status badges (DNS/DNF/DSQ), penalty deduction display, incomplete team label, top-8 Q cutline, pagination
+{
+  const mk = (id, s, extra) => ({ id, name: "A" + id, uni: "TU", cat: "W", relay: "1", lane: id, shots: [], ser: s, ...extra });
+  const list = [
+    mk("1", ["98", "98", "98"], { penalty: 2 }),
+    mk("2", ["95", "95", "95"], { status: "DNF" }),
+    mk("3", ["99", "99", "99"], { status: "DSQ" }),
+    mk("4", [], { status: "DNS" })
+  ];
+  const h = R.boardHTML({ athletes: list, event: "ap30", teamSize: 3, tab: 0 });
+  assert.ok(h.tbody.includes("-2") && h.tbody.includes("292"), "penalty shown alongside deducted total");
+  assert.ok(h.tbody.includes("DNF") && h.tbody.includes("DSQ") && h.tbody.includes("DNS"), "all status badges rendered");
+  assert.ok(R.detailHTML(list[0], list, "ap30").includes("-2"), "detail card mentions penalty");
+  // incomplete team shows Incomplete label when allowPartial is false
+  const th = R.boardHTML({ athletes: [mk("1", ["95", "95", "95"])], event: "ap30", teamSize: 3, tab: 1 });
+  assert.ok(th.tbody.includes("ไม่ครบทีม") || th.tbody.includes("Incomplete"), "incomplete team labeled");
+  // top-8 Q cutline on 10m Air Pistol with 10 scored athletes
+  const ten = Array.from({ length: 10 }, (_, i) => mk(String(i + 1), [String(99 - i), "95", "95"]));
+  const qh = R.boardHTML({ athletes: ten, event: "ap30", teamSize: 3, tab: 0 });
+  assert.ok(qh.tbody.includes("qcut"), "top-8 qualification cutline class present");
+  // pagination: pageSize 4 over 10 athletes -> 3 pages (4, 4, 2)
+  const p0 = R.boardHTML({ athletes: ten, event: "ap30", teamSize: 3, tab: 0, page: 0, pageSize: 4 });
+  const p2 = R.boardHTML({ athletes: ten, event: "ap30", teamSize: 3, tab: 0, page: 2, pageSize: 4 });
+  assert.strictEqual(p0.pages, 3); assert.strictEqual(p0.page, 0);
+  assert.strictEqual((p0.tbody.match(/<tr /g) || []).length, 4);
+  assert.strictEqual((p2.tbody.match(/<tr /g) || []).length, 2);
+}
 
 console.log(`OK — render escaping verified (${checks} hostile-text renders, 6 payloads)`);

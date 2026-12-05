@@ -67,16 +67,17 @@
       <div class="evl">${esc(Render.evName(comp.event))} · ${L(`ทีม: นับ ${comp.team_size} คนที่ดีที่สุด`, `Teams: best ${comp.team_size} count`)}</div>
       <div class="when">${L("พิมพ์เมื่อ", "Printed")} ${esc(now)}</div>
     </div>`;
-    let sections = 0, menStarted = false;
-    for (let tab = 0; tab < 4; tab++) {
-      const h = Render.boardHTML({ athletes: list, event: comp.event, teamSize: comp.team_size, tab });
+    let sections = 0, lastCat = "";
+    for (let tab = 0; tab < Scoring.TABS.length; tab++) {
+      const h = Render.boardHTML({ athletes: list, event: comp.event, teamSize: comp.team_size, allowPartial: !!comp.allow_partial_team, tab, hideCutline: true });
       if (!h.count.total) continue;
-      const menStart = tab >= 2 && !menStarted && sections > 0;
-      if (tab >= 2) menStarted = true;
+      const cat = Scoring.TABS[tab][0];
+      const newCatBreak = sections > 0 && lastCat && cat !== lastCat;
+      lastCat = cat;
       // a category with a final: the final result first (it decides the medals), then the qualification table
       const fh = Render.finalHTML({ athletes: list, event: comp.event, tab });
-      if (fh) html += `<section class="sheet${menStart ? " men-start" : ""}"><h2>${esc(fh.title)} <small>${esc(fh.info)}</small></h2><table><thead>${fh.thead}</thead><tbody>${fh.tbody}</tbody></table></section>`;
-      html += `<section class="sheet${menStart && !fh ? " men-start" : ""}"><h2>${esc(h.title)}${fh ? L(" — รอบคัดเลือก", " — Qualification") : ""} <small>${esc(h.info)}</small></h2><table><thead>${h.thead}</thead><tbody>${h.tbody}</tbody></table></section>`;
+      if (fh) html += `<section class="sheet${newCatBreak ? " men-start" : ""}"><h2>${esc(fh.title)} <small>${esc(fh.info)}</small></h2><table><thead>${fh.thead}</thead><tbody>${fh.tbody}</tbody></table></section>`;
+      html += `<section class="sheet${newCatBreak && !fh ? " men-start" : ""}"><h2>${esc(h.title)}${fh ? L(" — รอบคัดเลือก", " — Qualification") : ""} <small>${esc(h.info)}</small></h2><table><thead>${h.thead}</thead><tbody>${h.tbody}</tbody></table></section>`;
       sections++;
     }
     if (!sections) html += `<p class="empty">${L("ยังไม่มีนักกีฬา", "No athletes yet")}</p>`;

@@ -77,4 +77,19 @@ assert.strictEqual(S.parseSeries("5-1x", "int"), false, "1 X needs at least 10 p
 assert.strictEqual(S.parseSeries("101", "int"), false, "a series cannot exceed 100");
 assert.strictEqual(S.parseSeries("109.1", "dec"), false, "109.1 > 109.0 is impossible");
 
+// Open category & duplicate detection
+{
+  const text = [
+    T("สมหญิง ใจดี", "TU", "Open", "1", "1", "90"),
+    T("สมหญิง  ใจดี", "tu", "ทั่วไป", "1", "2", "91"),
+    T("สมชาย", "KU", "M", "1", "3", "92")
+  ].join("\n");
+  const r = S.parseImport(text, "ap60");
+  assert.deepStrictEqual(r.rows.map((x) => x.cat), ["O", "O", "M"]);
+  const existing = [{ name: "สมชาย", uni: "ku", cat: "M" }];
+  const split = S.findDuplicates(r.rows, existing);
+  assert.strictEqual(split.fresh.length, 1, "only first Open athlete is fresh");
+  assert.strictEqual(split.dupes.length, 2, "second Open row (in-batch dupe) + Somchai (already exists) flagged");
+}
+
 console.log("OK — import parsing verified");

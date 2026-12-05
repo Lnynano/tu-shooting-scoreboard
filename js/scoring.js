@@ -14,12 +14,32 @@
     r3p60: { name: "50m Rifle 3 Positions — 60 นัด", nameEn: "50m Rifle 3 Positions — 60 shots", shots: 60, mode: "int" },
     p25: { name: "25m Pistol — 60 นัด", nameEn: "25m Pistol — 60 shots", shots: 60, mode: "int" }
   };
+  const CATS = ["W", "M", "O"];
   const TABS = [
     ["W", "ind", "บุคคลหญิง", "Women"],
     ["W", "team", "ทีมหญิง", "Women team"],
     ["M", "ind", "บุคคลชาย", "Men"],
-    ["M", "team", "ทีมชาย", "Men team"]
+    ["M", "team", "ทีมชาย", "Men team"],
+    ["O", "ind", "บุคคลทั่วไป", "Open"],
+    ["O", "team", "ทีมทั่วไป", "Open team"]
   ];
+  const STATUSES = ["DNS", "DNF", "DSQ"];
+  const normStatus = (s) => { const v = String(s || "").trim().toUpperCase(); return STATUSES.includes(v) ? v : ""; };
+  const isOutStatus = (s) => s === "DNS" || s === "DSQ";
+
+  function parsePenalty(raw, mode) {
+    if (raw === null || raw === undefined) return 0;
+    const v = String(raw).trim().replace(",", ".");
+    if (v === "") return 0;
+    if (mode === "int") {
+      if (!/^\d{1,3}$/.test(v)) return false;
+      const n = +v;
+      return n <= 100 ? n * 10 : false;
+    }
+    if (!/^\d{1,3}(\.\d)?$/.test(v)) return false;
+    const t = Math.round(parseFloat(v) * 10);
+    return t <= 1000 ? t : false;
+  }
 
   const ev = (key) => EVENTS[key] || EVENTS.ap60;
   const nSer = (key) => Math.ceil(ev(key).shots / 10);
@@ -81,7 +101,12 @@
       }
       ser.push(st); total += st.t; x += st.x;
     }
-    return { total, x, count, ser, vals, any: ser.some((s) => s.has) };
+    const pen = Math.max(0, Math.round((Number(a.penalty) || 0) * 10));
+    const status = normStatus(a.status);
+    const any = ser.some((s) => s.has);
+    if (!pen && !status) return { total, x, count, ser, vals, any };
+    const adj = any ? Math.max(0, total - pen) : 0;
+    return { total: adj, x, count, ser, vals, any, pen, rawTotal: total, status };
   }
 
   // Tie-break: total -> X (integer events only) -> last series backwards -> last shot backwards.
@@ -96,21 +121,37 @@
   function ranked(athletes, cat, key) {
     const mode = ev(key).mode;
     const list = athletes.filter((a) => (a.cat || "W") === cat).map((a) => ({ a, st: stats(a, key) }));
-    const scored = list.filter((r) => r.st.any).sort((p, q) => cmp(p, q, mode));
-    const rest = list.filter((r) => !r.st.any).sort((p, q) =>
+    const byLine = (p, q) =>
       String(p.a.relay || "").localeCompare(String(q.a.relay || ""), undefined, { numeric: true }) ||   // relay "2" before "10"
-      String(p.a.lane || "").localeCompare(String(q.a.lane || ""), undefined, { numeric: true }));
+      String(p.a.lane || "").localeCompare(String(q.a.lane || ""), undefined, { numeric: true });
+    const scored = list.filter((r) => r.st.any && !isOutStatus(normStatus(r.a.status))).sort((p, q) => cmp(p, q, mode));
+    const unscored = list.filter((r) => !r.st.any && !isOutStatus(normStatus(r.a.status))).sort(byLine);
+    const out = list.filter((r) => isOutStatus(normStatus(r.a.status))).sort((p, q) =>
+      (normStatus(p.a.status) === "DSQ" ? 1 : 0) - (normStatus(q.a.status) === "DSQ" ? 1 : 0) || byLine(p, q));
     scored.forEach((r, i) => { r.rank = i > 0 && cmp(scored[i - 1], r, mode) === 0 ? scored[i - 1].rank : i + 1; });
-    return scored.concat(rest);
+    return scored.concat(unscored, out);
   }
 
-  // Team = athletes grouped by uni within a category; score = best N members; rank by total then X.
+  // Team = athletes grouped by uni within a category; score = best N members (excluding DNS/DSQ).
+  // By default a team must have N scored members to rank/medal (opts.allowPartial = true allows smaller teams).
+  // Tie-break: total -> X -> combined last series backwards (unless opts.countback === false).
   // Team names are compared ignoring case, extra spaces and Unicode form (Thai NFC).
   const tidyTeam = (u) => String(u || "").normalize("NFC").replace(/\s+/g, " ").trim();
   const teamKey = (u) => tidyTeam(u).toLowerCase();
 
-  function teams(athletes, cat, key, teamSize) {
-    const size = +teamSize || 3, groups = new Map();
+  function cmpTeam(a, b, countback) {
+    if (b.total !== a.total) return b.total - a.total;
+    if (b.x !== a.x) return b.x - a.x;
+    if (countback) {
+      for (let i = a.ser.length - 1; i >= 0; i--) if (b.ser[i] !== a.ser[i]) return b.ser[i] - a.ser[i];
+    }
+    return 0;
+  }
+
+  function teams(athletes, cat, key, teamSize, opts) {
+    const size = +teamSize || 3, groups = new Map(), n = nSer(key);
+    const allowPartial = !!(opts && opts.allowPartial);
+    const countback = !(opts && opts.countback === false);
     ranked(athletes, cat, key).forEach((r) => {
       const u = tidyTeam(r.a.uni);
       if (!u) return;
@@ -122,28 +163,57 @@
     });
     const out = [...groups.values()].map(({ mem, names }) => {
       const uni = [...names.entries()].reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];   // most common spelling
-      const counted = mem.filter((r) => r.st.any).slice(0, size);
-      return { uni, mem, counted, total: counted.reduce((s, r) => s + r.st.total, 0), x: counted.reduce((s, r) => s + r.st.x, 0) };
-    }).sort((p, q) => q.total - p.total || q.x - p.x);
-    out.forEach((t, i) => { t.rank = i > 0 && out[i - 1].total === t.total && out[i - 1].x === t.x ? out[i - 1].rank : i + 1; });
+      const counted = mem.filter((r) => r.st.any && !isOutStatus(normStatus(r.a.status))).slice(0, size);
+      const ser = Array.from({ length: n }, (_, k) => counted.reduce((s, r) => s + r.st.ser[k].t, 0));
+      const qualified = allowPartial ? counted.length > 0 : counted.length >= size;
+      return {
+        uni, mem, counted, ser,
+        total: counted.reduce((s, r) => s + r.st.total, 0),
+        x: counted.reduce((s, r) => s + r.st.x, 0),
+        incomplete: !qualified
+      };
+    }).sort((p, q) => (p.incomplete - q.incomplete) || cmpTeam(p, q, countback));
+    let prev = null;
+    out.forEach((t, i) => {
+      if (t.incomplete) { t.rank = null; return; }
+      t.rank = prev && cmpTeam(prev, t, countback) === 0 ? prev.rank : i + 1;
+      prev = t;
+    });
     return out;
   }
 
-  // Medal winners per category: places 1-3 (exact ties share a place); only athletes with a score and teams with a counted member.
+  // Medal winners per category: places 1-3 (exact ties share a place); only ranked athletes and qualified teams.
   // The one place that decides medals: the podium and the certificates both use it.
-  // {W:{ind:[{place,name,uni,total,x}], team:[{place,uni,members:[names],total,x}]}, M:{...}}
-  function medals(athletes, key, teamSize) {
+  // {W:{ind:[{place,name,uni,total,x}], team:[{place,uni,members:[names],total,x}]}, M:{...}, O:{...}}
+  function medals(athletes, key, teamSize, opts) {
     const out = {};
-    for (const cat of ["W", "M"]) out[cat] = {
-      ind: ranked(athletes, cat, key).filter((r) => r.st.any && r.rank <= 3)
+    for (const cat of CATS) out[cat] = {
+      ind: ranked(athletes, cat, key).filter((r) => r.rank && r.rank <= 3)
         .map((r) => ({ place: r.rank, name: r.a.name, uni: r.a.uni || "", total: r.st.total, x: r.st.x })),
-      team: teams(athletes, cat, key, teamSize).filter((t) => t.counted.length && t.rank <= 3)
+      team: teams(athletes, cat, key, teamSize, opts).filter((t) => t.rank && t.rank <= 3)
         .map((t) => ({ place: t.rank, uni: t.uni, members: t.counted.map((r) => r.a.name), total: t.total, x: t.x }))
     };
     return out;
   }
 
-  const normCat = (raw) => (/^(m|ชาย|men|male|man)/.test(String(raw || "").trim().toLowerCase()) ? "M" : "W");
+  const normCat = (raw) => {
+    const v = String(raw || "").trim().toLowerCase();
+    if (/^(o|open|mix|mixed|ทั่วไป|ผสม)/.test(v)) return "O";
+    return /^(m|ชาย|men|male|man)/.test(v) ? "M" : "W";
+  };
+
+  // Detect duplicate rows against existing athletes and within the pasted batch itself (same name + team + category).
+  const dupeKey = (r) => `${tidyTeam(r.name).toLowerCase()}|${teamKey(r.uni)}|${r.cat || "W"}`;
+  function findDuplicates(rows, existing) {
+    const seen = new Set((existing || []).map(dupeKey));
+    const fresh = [], dupes = [];
+    for (const r of rows || []) {
+      const k = dupeKey(r);
+      if (seen.has(k)) dupes.push(r);
+      else { seen.add(k); fresh.push(r); }
+    }
+    return { fresh, dupes };
+  }
 
   // Pasted rows: name, uni, cat, relay, lane, S1..Sn (tab or comma separated; header row skipped).
   function parseImport(text, key) {
@@ -166,33 +236,44 @@
     return { rows, bad };
   }
 
-  // Results as rows of cells (women, women team, men, men team). Shared by CSV and TSV output.
-  function resultRows(athletes, key, teamSize, title) {
+  // Results as rows of cells (women, women team, men, men team, plus open when present). Shared by CSV and TSV output.
+  function resultRows(athletes, key, teamSize, title, opts) {
     const e = ev(key), n = nSer(key);
     const out = [[`# ${title || ""}`, e.name]];
-    for (const cat of ["W", "M"]) {
-      const label = cat === "W" ? "Women" : "Men";
+    const cats = athletes.some((a) => a.cat === "O") ? CATS : ["W", "M"];
+    const labels = { W: "Women", M: "Men", O: "Open" };
+    for (const cat of cats) {
+      const label = labels[cat];
       out.push([], [label], ["Rank", "Relay", "Lane", "Team", "Name", ...Array.from({ length: n }, (_, i) => "S" + (i + 1)), "Total", "X"]);
-      ranked(athletes, cat, key).forEach((r) => out.push([
-        r.st.any ? r.rank : "", r.a.relay, r.a.lane, r.a.uni, r.a.name,
-        ...r.st.ser.map((s) => (s.has ? fmtT(s.t, e.mode) : "")),
-        r.st.any ? fmtT(r.st.total, e.mode) : "", r.st.x]));
+      ranked(athletes, cat, key).forEach((r) => {
+        const st = normStatus(r.a.status);
+        out.push([
+          r.rank || st || "", r.a.relay, r.a.lane, r.a.uni, r.a.name,
+          ...r.st.ser.map((s) => (s.has ? fmtT(s.t, e.mode) : "")),
+          r.st.any && !isOutStatus(st) ? fmtT(r.st.total, e.mode) : st || "", r.st.x]);
+      });
       out.push([], [label + " team"], ["Rank", "Team", "Total", "X", "Counted"]);
-      teams(athletes, cat, key, teamSize).forEach((t) => out.push([t.rank, t.uni, fmtT(t.total, e.mode), t.x, t.counted.map((r) => r.a.name).join(" / ")]));
+      teams(athletes, cat, key, teamSize, opts).forEach((t) => out.push([t.rank || "", t.uni, fmtT(t.total, e.mode), t.x, t.counted.map((r) => r.a.name).join(" / ")]));
     }
     return out;
   }
-  // Typed result tables (numbers stay numbers) for spreadsheet export. {W:{ind:[], team:[]}, M:{...}}
-  function resultTables(athletes, key, teamSize) {
-    const e = ev(key), out = {};
-    for (const cat of ["W", "M"]) {
+  // Typed result tables (numbers stay numbers) for spreadsheet export. {W:{ind:[], team:[]}, M:{...}, O:{...}}
+  function resultTables(athletes, key, teamSize, opts) {
+    const out = {};
+    for (const cat of CATS) {
       out[cat] = {
-        ind: ranked(athletes, cat, key).map((r) => ({
-          rank: r.st.any ? r.rank : null, relay: r.a.relay || "", lane: r.a.lane || "", team: r.a.uni || "", name: r.a.name,
-          ser: r.st.ser.map((s) => (s.has ? s.t / 10 : null)), total: r.st.any ? r.st.total / 10 : null, x: r.st.any ? r.st.x : null, shots: r.st.count
-        })),
-        team: teams(athletes, cat, key, teamSize).map((t) => ({
-          rank: t.total ? t.rank : null, team: t.uni, total: t.total / 10, x: t.x, counted: t.counted.map((r) => r.a.name).join(" / "), members: t.mem.length
+        ind: ranked(athletes, cat, key).map((r) => {
+          const st = normStatus(r.a.status);
+          return {
+            rank: r.rank || (st || null), status: st, penalty: r.st.pen ? r.st.pen / 10 : 0,
+            relay: r.a.relay || "", lane: r.a.lane || "", team: r.a.uni || "", name: r.a.name,
+            ser: r.st.ser.map((s) => (s.has ? s.t / 10 : null)),
+            total: r.st.any && !isOutStatus(st) ? r.st.total / 10 : null,
+            x: r.st.any && !isOutStatus(st) ? r.st.x : null, shots: r.st.count
+          };
+        }),
+        team: teams(athletes, cat, key, teamSize, opts).map((t) => ({
+          rank: t.rank || null, incomplete: !!t.incomplete, team: t.uni, total: t.total / 10, x: t.x, counted: t.counted.map((r) => r.a.name).join(" / "), members: t.mem.length
         }))
       };
     }
@@ -205,11 +286,11 @@
   const joinRows = (rows, sep, needsQuote) => rows.map((r) => r.map((v) => { v = safeCell(v); return needsQuote.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v; }).join(sep)).join("\n");
   const rowsToCSV = (rows) => joinRows(rows, ",", /[",\n]/);
   const rowsToTSV = (rows) => joinRows(rows, "\t", /["\t\n]/);
-  const toCSV = (athletes, key, teamSize, title) => rowsToCSV(resultRows(athletes, key, teamSize, title));
+  const toCSV = (athletes, key, teamSize, title, opts) => rowsToCSV(resultRows(athletes, key, teamSize, title, opts));
   // Tab-separated: pastes straight into separate cells in Google Sheets / Excel.
-  const toTSV = (athletes, key, teamSize, title) => rowsToTSV(resultRows(athletes, key, teamSize, title));
+  const toTSV = (athletes, key, teamSize, title, opts) => rowsToTSV(resultRows(athletes, key, teamSize, title, opts));
 
-  const api = { EVENTS, TABS, ev, nSer, parseShot, parseSeries, fmtT, serHas, stats, cmp, ranked, teams, normCat, parseImport, resultRows, toCSV, toTSV, rowsToCSV, rowsToTSV, safeCell, medals, tidyTeam, teamKey, resultTables };
+  const api = { EVENTS, CATS, TABS, STATUSES, ev, nSer, normStatus, isOutStatus, parsePenalty, parseShot, parseSeries, fmtT, serHas, stats, cmp, ranked, teams, normCat, parseImport, findDuplicates, resultRows, toCSV, toTSV, rowsToCSV, rowsToTSV, safeCell, medals, tidyTeam, teamKey, resultTables };
   root.Scoring = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

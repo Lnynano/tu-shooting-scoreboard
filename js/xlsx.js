@@ -88,7 +88,7 @@
   // opts.L(th, en) picks the language (defaults to Thai); opts.now overrides the export time (for tests)
   function resultsWorkbook(comp, athletes, opts) {
     const S = root.Scoring, L = (opts && opts.L) || ((th) => th), now = (opts && opts.now) || new Date();
-    const e = S.ev(comp.event), n = S.nSer(comp.event), T = S.resultTables(athletes, comp.event, comp.team_size);
+    const e = S.ev(comp.event), n = S.nSer(comp.event), T = S.resultTables(athletes, comp.event, comp.team_size, { allowPartial: !!comp.allow_partial_team });
     // decimal events always show one decimal place, also for whole numbers (600.0, not 600)
     const sc = (v) => (e.mode === "dec" && typeof v === "number" ? { v, s: S_DEC } : v);
     const sheets = [];
@@ -106,9 +106,13 @@
     const indHead = [L("อันดับ", "Rank"), L("ผลัด", "Relay"), L("ลู่", "Lane"), L("สังกัด", "Team"), L("ชื่อ", "Name"), ...Array.from({ length: n }, (_, i) => "S" + (i + 1)), L("รวม", "Total"), "X", L("นัด", "Shots")];
     const tmHead = [L("อันดับ", "Rank"), L("สังกัด", "Team"), L("รวม", "Total"), "X", L("คนที่นับ", "Counted"), L("สมาชิก", "Members")];
     const indWidths = [8, 8, 8, 16, 30, ...Array(n).fill(9), 10, 6, 8], tmWidths = [8, 18, 10, 6, 60, 10];
-    const names = { W: [L("บุคคลหญิง", "Women"), L("ทีมหญิง", "Women team")], M: [L("บุคคลชาย", "Men"), L("ทีมชาย", "Men team")] };
+    const names = {
+      W: [L("บุคคลหญิง", "Women"), L("ทีมหญิง", "Women team")],
+      M: [L("บุคคลชาย", "Men"), L("ทีมชาย", "Men team")],
+      O: [L("บุคคลทั่วไป", "Open"), L("ทีมทั่วไป", "Open team")]
+    };
     // final sheet for a category that has a final (place, shots 1-24, total); before its qualification sheet
-    const Fn = root.Finals, finalNames = { W: L("รอบชิงหญิง", "Women final"), M: L("รอบชิงชาย", "Men final") };
+    const Fn = root.Finals, finalNames = { W: L("รอบชิงหญิง", "Women final"), M: L("รอบชิงชาย", "Men final"), O: L("รอบชิงทั่วไป", "Open final") };
     const finalSheet = (cat) => {
       if (!Fn || !Fn.hasFinal(comp.event)) return null;
       const fins = Fn.finalists(athletes, cat);
@@ -121,11 +125,12 @@
         return [r.place, r.a.name, r.a.uni || "", ...Array.from({ length: n }, (_, i) => (i < v.length ? num(v[i]) : null)), v.length ? num(r.total) : null, r.place > 2 ? r.outAt : null];
       })] };
     };
-    for (const cat of ["W", "M"]) {
+    const cats = (T.O && T.O.ind.length) || (Fn && Fn.finalists(athletes, "O").length) ? ["W", "M", "O"] : ["W", "M"];
+    for (const cat of cats) {
       const fs = finalSheet(cat);
       if (fs) sheets.push(fs);
-      sheets.push({ name: names[cat][0], header: true, widths: indWidths, rows: [indHead, ...T[cat].ind.map((r) => [r.rank, r.relay, r.lane, r.team, r.name, ...r.ser.map(sc), sc(r.total),e.mode === "int" ? r.x : r.x || null, r.shots])] });
-      sheets.push({ name: names[cat][1], header: true, widths: tmWidths, rows: [tmHead, ...T[cat].team.map((t) => [t.rank, t.team, sc(t.total),e.mode === "int" ? t.x : t.x || null, t.counted, t.members])] });
+      sheets.push({ name: names[cat][0], header: true, widths: indWidths, rows: [indHead, ...T[cat].ind.map((r) => [r.rank, r.relay, r.lane, r.team, r.name, ...r.ser.map(sc), sc(r.total), e.mode === "int" ? r.x : r.x || null, r.shots])] });
+      sheets.push({ name: names[cat][1], header: true, widths: tmWidths, rows: [tmHead, ...T[cat].team.map((t) => [t.rank, t.team, sc(t.total), e.mode === "int" ? t.x : t.x || null, t.counted, t.members])] });
     }
     return build(sheets);
   }

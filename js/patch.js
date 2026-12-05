@@ -47,7 +47,34 @@
     return o;
   }
 
-  const api = { emptyPatch, mergePatch, queue, requeue, overlay, hasQual, hasFinal };
+  // Persist / restore the pending patch Map to localStorage (protects against tab reload while offline).
+  function saveQueue(storage, key, map) {
+    if (!storage) return;
+    try {
+      const entries = [];
+      for (const [id, p] of map.entries()) if (hasQual(p) || hasFinal(p)) entries.push([id, p]);
+      if (entries.length) storage.setItem(key, JSON.stringify(entries));
+      else storage.removeItem(key);
+    } catch (e) {}
+  }
+  function loadQueue(storage, key) {
+    const out = new Map();
+    if (!storage) return out;
+    try {
+      const raw = storage.getItem(key);
+      if (!raw) return out;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return out;
+      for (const item of arr) {
+        if (!Array.isArray(item) || typeof item[0] !== "string" || !item[1] || typeof item[1] !== "object") continue;
+        const p = mergePatch(emptyPatch(), item[1]);
+        if (hasQual(p) || hasFinal(p)) out.set(item[0], p);
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  const api = { emptyPatch, mergePatch, queue, requeue, overlay, hasQual, hasFinal, saveQueue, loadQueue };
   root.Patch = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

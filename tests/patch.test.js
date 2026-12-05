@@ -93,4 +93,19 @@ assert.strictEqual(applyPatch(applyPatch(base, { fields: { lane: "2" }, shots: {
   assert.strictEqual(P.overlay(row, [P.queue(undefined, { ser: { 0: "90" } })]).final_shots, row.final_shots, "no final edits: final columns untouched");
 }
 
+// --- offline persistence: saveQueue / loadQueue round-trip and corrupt-data safety
+{
+  const store = new Map();
+  const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const m = new Map([["a1", P.queue(undefined, { fields: { status: "DNF", penalty: 2 }, ser: { 0: "91-1x" } })]]);
+  P.saveQueue(storage, "k", m);
+  assert.ok(store.has("k"), "saved to storage");
+  const loaded = P.loadQueue(storage, "k");
+  assert.deepStrictEqual(loaded.get("a1"), m.get("a1"), "loaded queue matches saved");
+  P.saveQueue(storage, "k", new Map());
+  assert.ok(!store.has("k"), "empty queue removes key");
+  store.set("k", "{broken json");
+  assert.strictEqual(P.loadQueue(storage, "k").size, 0, "corrupt JSON safely yields empty Map");
+}
+
 console.log("OK — save-engine helpers verified (queue, overlay, requeue, two-scorer model)");

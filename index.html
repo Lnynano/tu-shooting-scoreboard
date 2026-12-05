@@ -58,7 +58,10 @@
 
   <main>
     <section class="panel" aria-labelledby="resH">
-      <h2 id="resH"><span id="boardTitle">ผลการแข่งขัน</span> <small id="evInfo"></small></h2>
+      <div class="panel-head">
+        <h2 id="resH"><span id="boardTitle">ผลการแข่งขัน</span> <small id="evInfo"></small></h2>
+        <div class="seg" id="viewSeg" hidden role="group" aria-label="View"><button type="button" data-v="final" aria-pressed="true"><span class="l-th">รอบชิง</span><span class="l-en">Final</span></button><button type="button" data-v="qual" aria-pressed="false"><span class="l-th">รอบคัดเลือก</span><span class="l-en">Qualification</span></button></div>
+      </div>
       <div class="tablebox"><table>
         <thead id="thead"></thead>
         <tbody id="tbody"></tbody>
@@ -81,8 +84,8 @@
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  let tab = 0;
-  try { tab = Math.min(3, Math.max(0, +localStorage.getItem("tu-tab") || 0)); } catch (e) {}
+  let tab = 0, viewMode = "final";
+  try { tab = Math.min(5, Math.max(0, +localStorage.getItem("tu-tab") || 0)); } catch (e) {}
   let state = null;
   const F = { q: Render.getParam("q") || "", relay: Render.getParam("relay") || "" };
   $("q").value = F.q;
@@ -94,14 +97,19 @@
     document.title = comp ? comp.name + " · TU Shooting" : "TU Shooting Scoreboard";
     $("subline").textContent = Render.subline(comp);
     const list = state ? state.list() : [];
+    if (tab >= 4 && state && state.loaded && !list.some((a) => a.cat === "O")) tab = 0;
     $("updated").textContent = comp ? Render.updatedText(list) : "";
     $("now").textContent = Render.nowText(comp); $("now").hidden = !$("now").textContent;
     $("tabs").innerHTML = Render.tabsHTML(tab, list);
     drawRelays(list);
     $("stats").innerHTML = comp ? Render.statsHTML(list, comp.event, tab) : "";
+    const [cat, kind] = Scoring.TABS[tab] || Scoring.TABS[0];
+    const hasFinHere = !!(comp && comp.show_final && kind === "ind" && Finals.hasFinal(comp.event) && Finals.finalists(list, cat).length);
+    $("viewSeg").hidden = !hasFinHere;
+    for (const b of $("viewSeg").querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", String(b.dataset.v === viewMode));
     const h = Render.paint(
       { title: $("boardTitle"), info: $("evInfo"), thead: $("thead"), tbody: $("tbody") },
-      { athletes: list, event: comp ? comp.event : "ap60", teamSize: comp ? comp.team_size : 3, nowRelay: comp ? comp.current_relay : "", showFinal: !!(comp && comp.show_final), tab, loading: !state || !state.loaded, filter: F, clickable: true });
+      { athletes: list, event: comp ? comp.event : "ap60", teamSize: comp ? comp.team_size : 3, allowPartial: !!(comp && comp.allow_partial_team), nowRelay: comp ? comp.current_relay : "", showFinal: hasFinHere && viewMode === "final", tab, loading: !state || !state.loaded, filter: F, clickable: true });
     const on = !!(F.q.trim() || F.relay);
     $("clearF").hidden = !on;
     if (openId) drawDetail();
@@ -149,6 +157,12 @@
   $("detailClose").addEventListener("click", closeDetail);
   $("detail").addEventListener("click", (e) => { if (e.target === $("detail")) closeDetail(); });
   document.addEventListener("keydown", (k) => { if (k.key === "Escape" && openId) closeDetail(); });
+  $("viewSeg").addEventListener("click", (c) => {
+    const b = c.target.closest("[data-v]");
+    if (!b || b.dataset.v === viewMode) return;
+    viewMode = b.dataset.v;
+    draw();
+  });
   $("tabs").addEventListener("click", (c) => {
     const b = c.target.closest("[data-t]");
     if (!b) return;

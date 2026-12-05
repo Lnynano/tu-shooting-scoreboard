@@ -71,6 +71,9 @@
         <span class="l-th">นับทีม / Team counts</span><span class="l-en">Team counts</span>
         <select id="teamSize"></select>
       </label>
+      <label class="chk" for="partialTeamChk" title="ค่าเริ่มต้นต้องคนครบตามจำนวนนับทีมถึงจะคิดคะแนนทีม / By default only full teams qualify">
+        <input type="checkbox" id="partialTeamChk"> <span class="l-th">อนุญาตทีมไม่ครบ</span><span class="l-en">Allow partial teams</span>
+      </label>
       <label class="f" for="nowSel">
         <span class="l-th">กำลังยิง / Now shooting</span><span class="l-en">Now shooting</span>
         <select id="nowSel"></select>
@@ -79,6 +82,7 @@
         <input type="checkbox" id="podiumChk"> <span class="l-th">แสดงโพเดียมบนจอใหญ่</span><span class="l-en">Podium on projector</span>
       </label>
       <button type="button" id="activeBtn" class="primary"><span class="l-th">ตั้งเป็นรายการที่แสดง</span><span class="l-en">Set as displayed</span></button>
+      <button type="button" id="lockBtn"><span class="l-th">🔓 ล็อกผล</span><span class="l-en">🔓 Lock</span></button>
       <button type="button" id="delCompBtn" class="ghost"><span class="l-th">ลบการแข่งขัน</span><span class="l-en">Delete competition</span></button>
       <span class="meta" id="activeBadge" hidden><span class="l-th">● กำลังแสดงบนหน้าสาธารณะ</span><span class="l-en">● Shown on the public page</span></span>
     </div>
@@ -96,6 +100,7 @@
       <span class="save" id="saveStatus" role="status" aria-live="polite"></span>
       <button type="button" id="retryBtn" hidden><span class="l-th">ลองบันทึกใหม่</span><span class="l-en">Retry save</span></button>
     </div>
+    <div id="lockBanner" class="notice past" hidden></div>
     <div id="notice" hidden></div>
     <div id="confirmBox" hidden></div>
     <section class="panel import" id="importPanel" hidden></section>
@@ -103,6 +108,15 @@
     <section class="panel final" id="finalPanel" hidden></section>
 
     <nav class="tabs" id="tabs" aria-label="Categories"></nav>
+
+    <div class="bar filters" id="staffFilters">
+      <label class="f grow" for="staffQ"><span class="l-th">ค้นหา</span><span class="l-en">Search</span>
+        <input type="search" id="staffQ" autocomplete="off" placeholder="ชื่อนักกีฬา หรือสังกัด" data-en-placeholder="Athlete or team name"></label>
+      <label class="f" for="staffRelay" id="staffRelayWrap" hidden><span class="l-th">ผลัด</span><span class="l-en">Relay</span>
+        <select id="staffRelay"></select></label>
+      <button type="button" id="staffClearF" class="ghost" hidden><span class="l-th">ล้างตัวกรอง</span><span class="l-en">Clear</span></button>
+      <span class="meta" id="staffFCount"></span>
+    </div>
 
     <main class="two">
       <section class="panel" aria-labelledby="resH">

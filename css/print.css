@@ -21,7 +21,9 @@ section.sheet td.total,section.sheet td.tt{font-weight:700}
 section.sheet tr.teamstart td{border-top:2px solid #000}
 section.sheet tr.out td{opacity:1;color:#777}
 section.sheet tr.out td.total{color:#777}
-section.sheet .pill{border:0;color:#333;font-size:8pt;padding:0 0 0 4px}
+section.sheet .pill{border:0;background:transparent!important;color:#000!important;font-size:8pt;padding:0 0 0 4px}
+section.sheet .pen{color:#000!important;font-size:8pt}
+section.sheet .inc-lbl{color:#555!important}
 section.sheet tbody tr{break-inside:avoid}
 section.sheet thead{display:table-header-group}
 .signs{display:flex;justify-content:space-around;gap:40px;margin-top:36px;break-inside:avoid}

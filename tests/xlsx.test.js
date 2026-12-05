@@ -14,7 +14,7 @@ const athletes = [
   mk("3", "ปวีณา", "KU", "W", ["", "", "", "", "", ""]),
   mk("4", "สมชาย", "TU", "M", ["93-3x", "94-2x", "92-1x", "95-4x", "93-2x", "94-3x"])
 ];
-const comp = { name: "Test <&> comp", event: "ap60", team_size: 3 };
+const comp = { name: "Test <&> comp", event: "ap60", team_size: 2 };
 const bytes = X.resultsWorkbook(comp, athletes, { now: new Date("2026-10-12T03:00:00") });
 
 // --- ZIP container: end record, central directory, local headers, CRCs
@@ -82,6 +82,14 @@ assert.ok(/^[^\\/:*?"<>|]+\.xlsx$/.test(X.fileName({ name: 'a/b:c*?"<>|' })));
   assert.ok(xml.indexOf('name="รอบชิงหญิง"') < xml.indexOf('name="บุคคลหญิง"'), "final sheet comes first");
   assert.ok(/<c r="AB2" s="2"><v>252<\/v><\/c>/.test(xml), "winner total 24 x 10.5 = 252.0 in the Total column");
   delete global.Finals;
+}
+
+// --- Open category adds Open sheets only when Open athletes exist
+{
+  const openComp = { name: "Open cup", event: "ap30", team_size: 2 };
+  const openAth = [mk("1", "O1", "TU", "O", ["95", "95", "95"]), mk("2", "O2", "TU", "O", ["90", "90", "90"])];
+  const xml = new TextDecoder().decode(X.resultsWorkbook(openComp, openAth));
+  assert.ok(xml.includes('name="บุคคลทั่วไป"') && xml.includes('name="ทีมทั่วไป"'), "Open sheets included when Open athletes exist");
 }
 
 console.log("OK — xlsx container, CRCs, escaping and numbers verified");

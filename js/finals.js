@@ -103,7 +103,7 @@
      -> { ids: [...up to 8 in rank order], tie: [...ids sharing 8th place, more than fit] }
      When tie is not empty, staff choose who goes through (an exact tie for the last place is rare). */
   function startList(athletes, cat, key) {
-    const scored = S.ranked(athletes, cat, key).filter((r) => r.st.any);
+    const scored = S.ranked(athletes, cat, key).filter((r) => r.rank != null);
     const max = FINAL.maxFinalists;
     if (scored.length <= max || scored[max - 1].rank !== scored[max].rank) return { ids: scored.slice(0, max).map((r) => r.a.id), tie: [] };
     const cut = scored[max - 1].rank;
@@ -118,8 +118,9 @@
      individual medals from the final, and only once the final is finished: while it runs there are none.
      finalState: {W: null | "running" | "done", M: ...} */
   function medals(comp, athletes) {
-    const m = S.medals(athletes, comp.event, comp.team_size), finalState = { W: null, M: null };
-    if (hasFinal(comp.event)) for (const cat of ["W", "M"]) {
+    const m = S.medals(athletes, comp.event, comp.team_size, { allowPartial: !!comp.allow_partial_team });
+    const finalState = { W: null, M: null, O: null };
+    if (hasFinal(comp.event)) for (const cat of S.CATS || ["W", "M", "O"]) {
       const f = finalists(athletes, cat);
       if (!f.length) continue;
       const st = standing(f, modeOf(comp.event));
@@ -143,7 +144,7 @@
     const out = [];
     if (!hasFinal(comp.event)) return out;
     const mode = modeOf(comp.event), n = FINAL.shots;
-    for (const [cat, label] of [["W", "Women final"], ["M", "Men final"]]) {
+    for (const [cat, label] of [["W", "Women final"], ["M", "Men final"], ["O", "Open final"]]) {
       const fins = finalists(athletes, cat);
       if (!fins.length) continue;
       const st = standing(fins, mode);
@@ -171,7 +172,8 @@
     if (isNaN(start)) return null;
     const left = timer.secs - (now - start) / 1000;
     if (left < -linger || left > timer.secs + 5) return null;   // long over, or a start time far in the future (clock problem)
-    return { left: Math.max(0, Math.ceil(left)), over: left <= 0, label: timer.label || "", cat: timer.cat === "M" ? "M" : "W" };
+    const cat = timer.cat === "M" || timer.cat === "O" ? timer.cat : "W";
+    return { left: Math.max(0, Math.ceil(left)), over: left <= 0, label: timer.label || "", cat };
   }
   const fmtClock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 

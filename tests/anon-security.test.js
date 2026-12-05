@@ -49,6 +49,11 @@ async function call(method, p, body) {
   expect("anon rpc patch_final", await call("POST", "/rest/v1/rpc/patch_final", { aid: NOROW }), DENY);
   expect("anon start a final", await call("PATCH", `/rest/v1/athletes?id=eq.${NOROW}`, { final_pos: 1 }), DENY);
   expect("anon read final columns", await call("GET", "/rest/v1/athletes?select=final_pos,final_shots,final_so&limit=1"), [200]);
+  expect("anon read status and penalty", await call("GET", "/rest/v1/athletes?select=status,penalty&limit=1"), [200]);
+  expect("anon read lock and partial-team flags", await call("GET", "/rest/v1/competitions?select=locked,allow_partial_team&limit=1"), [200]);
+  expect("anon rpc server_time", await call("POST", "/rest/v1/rpc/server_time", {}), [200]);
+  expect("anon rpc start_final_timer", await call("POST", "/rest/v1/rpc/start_final_timer", { cid: NOROW, cat: "W", label: "S1", secs: 50 }), DENY);
+  expect("anon rpc comp_unlocked", await call("POST", "/rest/v1/rpc/comp_unlocked", { cid: NOROW }), DENY);
 
   // public sign-up must be switched off
   const settings = await (await fetch(URL_ + "/auth/v1/settings", { headers: { apikey: KEY } })).json();
